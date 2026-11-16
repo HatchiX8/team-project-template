@@ -1,0 +1,20 @@
+/// 角色與權限定義
+model Role {
+  /// 角色唯一識別碼
+  id         String    @id @db.VarChar(30)
+  /// 角色名稱
+  name       String    @unique @db.VarChar(50)
+  /// 建立者識別
+  createId   String    @map("create_id") @db.Char(36)
+  /// 建立時間
+  createTime DateTime  @default(now()) @map("create_time")
+  /// 最後更新者識別
+  updateId   String?   @map("update_id") @db.Char(36)
+  /// 最後更新時間
+  updateTime DateTime? @map("update_time")
+
+  /// 擁有此角色的使用者
+  users User[]
+
+  @@map("roles")
+}

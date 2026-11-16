@@ -1,0 +1,154 @@
+# 僅供正式站。禁止用於本機開發。
+# 啟動指令見 docs/runbooks/production-docker.md；服務清單與路徑見部署規範。
+# 啟動前須已有 apps/server/.env.production、apps/web/.env.production，
+# 以及首次上線準備所列的主機目錄。
+# Compose 代換 ${MYSQL_PASSWORD}、${SSL_DOMAIN} 時，
+# 本機 Compose v5 不支援頂層 env_file。請一併指定：
+#   --env-file apps/server/.env.production --env-file apps/web/.env.production
+# 各服務的 env_file 才灌進容器。SSL_DOMAIN 須與 APP_BASE_URL 的 host、申請憑證時的網域相同。
+
+services:
+  nginx:
+    image: nginx:1.30.6
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Taipei
+      SSL_DOMAIN: ${SSL_DOMAIN:?apps/server/.env.production 缺少 SSL_DOMAIN}
+      NGINX_ENVSUBST_FILTER: SSL_DOMAIN
+    ports:
+      - "8880:80"
+      - "443:443"
+    volumes:
+      # 官方映像把 templates/*.template 代換成 /etc/nginx/conf.d/default.conf
+      - ./nginx/default.conf:/etc/nginx/templates/default.conf.template:ro
+      - certbot_certs:/etc/letsencrypt:ro
+      - certbot_www:/var/www/certbot:ro
+    depends_on:
+      - web
+      - server
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    env_file:
+      - apps/web/.env.production
+    environment:
+      NODE_ENV: production
+      TZ: Asia/Taipei
+      PORT: "3000"
+    labels:
+      autoheal: "true"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  server:
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+    restart: unless-stopped
+    env_file:
+      - apps/server/.env.production
+    environment:
+      NODE_ENV: production
+      TZ: Asia/Taipei
+      PORT: "3001"
+      UPLOAD_DIR: /data/uploads
+      LOG_DIR: /data/logs
+    volumes:
+      - type: bind
+        source: C:/ocs-data/uploads
+        target: /data/uploads
+      - type: bind
+        source: C:/ocs-data/logs
+        target: /data/logs
+    labels:
+      autoheal: "true"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3001/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Taipei
+      MYSQL_DATABASE: official_customer_service
+      MYSQL_USER: official_customer_service
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?apps/server/.env.production 缺少 MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?apps/server/.env.production 缺少 MYSQL_ROOT_PASSWORD}
+    command: ["--default-time-zone=+08:00"]
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'MYSQL_PWD="$${MYSQL_PASSWORD}" mysql --protocol=TCP --host=127.0.0.1 --user="$${MYSQL_USER}" --database="$${MYSQL_DATABASE}" --execute="SELECT 1" --silent'
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  redis:
+    image: redis:8
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Taipei
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  certbot:
+    image: certbot/certbot:v5.8.0
+    restart: unless-stopped
+    volumes:
+      - certbot_certs:/etc/letsencrypt
+      - certbot_www:/var/www/certbot
+    entrypoint: /bin/sh
+    command:
+      - -c
+      - trap exit TERM; while :; do certbot renew --webroot --webroot-path=/var/www/certbot --quiet; sleep 12h & wait $${!}; done
+    depends_on:
+      - nginx
+
+  autoheal:
+    image: willfarrell/autoheal:latest
+    restart: unless-stopped
+    environment:
+      AUTOHEAL_CONTAINER_LABEL: autoheal
+      TZ: Asia/Taipei
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  mysql_data:
+  certbot_certs:
+  certbot_www:

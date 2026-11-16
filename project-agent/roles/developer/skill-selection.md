@@ -28,7 +28,7 @@ Encoding: UTF-8
 | 修改 TypeScript 程式或型別（含兩個 App 或共用套件） | `skills/language/typescript/SKILL.md` |
 | 修改 `apps/web` 的 Next.js 應用程式碼、路由、渲染或設定 | `skills/framework/next-js/SKILL.md` |
 | 修改 React 元件、JSX、Hooks、Context 或 React 狀態資料流 | `skills/framework/react/SKILL.md` |
-| 撰寫或修改 Tailwind utility class、Tailwind 樣式 CSS 或相關設定 | `skills/framework/tailwind-css/SKILL.md` |
+| 撰寫或修改 Tailwind utility、variant、樣式 CSS 或相關設定，包含 JSX、條件分支、常數與原型轉入的 class 字串 | `skills/framework/tailwind-css/SKILL.md` |
 | 修改 Node.js 程式、程序行為、套件／模組設定或建置工具鏈（含根目錄工具、Web、Server 與共用套件中實際涉及的部分） | `skills/runtime/node-js/SKILL.md` |
 | 修改 Express 路由、Middleware、HTTP request／response 或錯誤處理 | `skills/framework/express/SKILL.md` |
 

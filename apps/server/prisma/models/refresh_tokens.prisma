@@ -1,0 +1,27 @@
+/// refresh JWT 伺服器端底帳（換發 access、撤銷續登）
+model RefreshToken {
+  /// 列唯一識別碼
+  id           BigInt    @id @default(autoincrement())
+  /// 所屬使用者
+  userId       String    @map("user_id") @db.Char(36)
+  /// refresh 憑證存放值（業務上存 hash）
+  refreshToken String    @unique @map("refresh_token") @db.VarChar(255)
+  /// 過期時間
+  expiresAt    DateTime  @map("expires_at")
+  /// 撤銷時間；null＝仍有效
+  revokedAt    DateTime? @map("revoked_at")
+  /// 建立者識別
+  createId     String    @map("create_id") @db.Char(36)
+  /// 建立時間
+  createTime   DateTime  @default(now()) @map("create_time")
+  /// 最後更新者識別
+  updateId     String?   @map("update_id") @db.Char(36)
+  /// 最後更新時間
+  updateTime   DateTime? @map("update_time")
+
+  /// 關聯使用者
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}

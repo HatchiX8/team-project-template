@@ -7,6 +7,10 @@ dist/
 coverage/
 *.tsbuildinfo
 
+# 統計分析本機驗收
+/apps/server/tests/api/dataAnalytics/
+/apps/web/tests/dataAnalytics/
+
 # 執行環境變數檔
 **/.env
 **/.env.local
@@ -22,7 +26,7 @@ coverage/
 
 # 日誌與暫存資料
 *.log
-logs/
+apps/server/logs/
 tmp/
 temp/
 uploads/
@@ -43,3 +47,9 @@ Thumbs.db
 # 工程師個人的 AI 助理入口
 personal-assistant/entry.md
 personal-assistant/skill-entry.md
+
+# Prisma / AI agent skills（本機產物，不進版控）
+apps/server/.agents/
+apps/server/.claude/
+apps/server/.cursor/
+apps/server/.devin/

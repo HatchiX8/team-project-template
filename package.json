@@ -11,12 +11,15 @@
     "dev:web": "npm run dev --workspace @replace-me-team-project/web",
     "dev:server": "npm run dev --workspace @replace-me-team-project/server",
     "build": "npm run build --workspaces --if-present",
+    "openapi:generate": "npm run openapi:generate --workspace @replace-me-team-project/server",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint apps/web apps/server",
     "lint:fix": "npm run lint -- --fix"
   },
+  "packageManager": "npm@11.19.1",
   "engines": {
-    "node": ">=20.9.0"
+    "node": "24.22.3",
+    "npm": "11.19.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
@@ -24,6 +27,7 @@
     "eslint-config-next": "16.3.8",
     "eslint-config-prettier": "^10.1.8",
     "globals": "^17.13.0",
+    "prisma": "7.10.0",
     "typescript-eslint": "^8.71.0",
     "typescript": "^6.0.3"
   }

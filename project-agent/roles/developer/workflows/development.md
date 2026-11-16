@@ -18,6 +18,7 @@ Encoding: UTF-8
 ## 執行步驟
 
 1. 修改前掌握工作區既有變更，並從任務與正式依據整理本次可觀察的完成條件；小任務可只在工作中用一兩句確認，不必另建文件或排程。
+   - 涉及 Web 頁面區塊、Feature 或 Server 模組時，修改前必須讀取[共用模組範本核對]，依適用的結構、命名與分層設計及實作。
 2. 依已確認的任務範圍、正式依據、現有實作、設計準則、限制與已選 Developer 技術 Skill 完成修改；只動本次工作所需內容，保留他人既有變更。
    - 需要改寫正式文件、擴大範圍、刪除功能或執行不可逆操作時，依 `entry.md` 停止並取得工程師指示，不自行擴權。
 3. 修改後先以 UTF-8 讀取並遵守 `project-agent/roles/developer/validation.md`，依該文件完成驗證、自我檢查與第 1 步的完成條件核對。
@@ -27,3 +28,4 @@ Encoding: UTF-8
 
 [文件撰寫與整理準則]: ../../documenter/writing-guidelines.md
 [公版文件規範]: ../../../../docs/templates/documentation-standard.md
+[共用模組範本核對]: ../../../module-template.md

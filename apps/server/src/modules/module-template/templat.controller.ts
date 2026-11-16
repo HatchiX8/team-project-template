@@ -1,6 +1,20 @@
 import type { NextFunction, Request, Response } from "express";
 
 import * as service from "@/modules/module-template/templat.service.js";
+import {
+  isCreateTemplateBody,
+  isUpdateTemplateBody,
+} from "@/modules/module-template/templat.types.js";
+import { ApplicationError } from "@/shared/application-error.js";
+import { sendSuccess } from "@/shared/http-response.js";
+
+function requireId(request: Request): string {
+  const { id } = request.params;
+  if (typeof id !== "string") {
+    throw new ApplicationError("invalid-input", "資料識別碼格式錯誤");
+  }
+  return id;
+}
 
 export async function list(
   _request: Request,
@@ -9,7 +23,7 @@ export async function list(
 ) {
   try {
     const result = await service.listItems();
-    response.status(200).json({ data: result });
+    sendSuccess(response, result);
   } catch (error) {
     next(error);
   }
@@ -22,9 +36,8 @@ export async function getById(
 ) {
   try {
     // 檢驗參數的邏輯
-    const { id } = request.params;
-    const result = await service.getItem(id as string);
-    response.status(200).json({ data: result });
+    const result = await service.getItem(requireId(request));
+    sendSuccess(response, result);
   } catch (error) {
     next(error);
   }
@@ -37,8 +50,12 @@ export async function create(
 ) {
   try {
     // 檢驗參數的邏輯
-    const result = await service.createItem(request.body);
-    response.status(201).json({ data: result });
+    const body: unknown = request.body;
+    if (!isCreateTemplateBody(body)) {
+      throw new ApplicationError("invalid-input", "請求資料格式錯誤");
+    }
+    const result = await service.createItem(body);
+    sendSuccess(response, result, 201);
   } catch (error) {
     next(error);
   }
@@ -51,9 +68,12 @@ export async function update(
 ) {
   try {
     // 檢驗參數的邏輯
-    const { id } = request.params;
-    const result = await service.updateItem(id as string, request.body);
-    response.status(200).json({ data: result });
+    const body: unknown = request.body;
+    if (!isUpdateTemplateBody(body)) {
+      throw new ApplicationError("invalid-input", "請求資料格式錯誤");
+    }
+    const result = await service.updateItem(requireId(request), body);
+    sendSuccess(response, result);
   } catch (error) {
     next(error);
   }
@@ -66,9 +86,8 @@ export async function remove(
 ) {
   try {
     // 檢驗參數的邏輯
-    const { id } = request.params;
-    const result = await service.deleteItem(id as string);
-    response.status(204).send();
+    await service.deleteItem(requireId(request));
+    sendSuccess(response, null);
   } catch (error) {
     next(error);
   }

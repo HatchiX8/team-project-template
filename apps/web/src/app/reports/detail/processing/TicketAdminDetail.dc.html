@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>報修單處理（後台）</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ad-demo button:hover{background:#e0efeb !important}
+.ad-outline:hover{background:#eff7f5 !important}
+.ad-outline:active{background:#e0efeb !important}
+textarea::placeholder{color:#5f716b}
+textarea:focus-visible,select:focus-visible{outline:2px solid #176d68;outline-offset:2px}
+@media (max-width:767px){.ad-side-col{flex:1 1 100% !important;max-width:none !important}.ad-steplabel{font-size:12px !important}.ad-demo{flex-wrap:wrap !important}.ad-actions{flex-direction:column-reverse !important}.ad-actions button{width:100% !important}}
+a{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+.tk-nav-item:hover{background:#eff7f5}
+.tk-row:hover{background:#eff7f5}
+.tk-btn:hover{border-color:#176d68 !important;background-color:#12554f !important}
+.tk-btn:active{background-color:#0d3e39 !important;box-shadow:none !important}
+.tk-ghost:hover{background:#e0efeb !important}
+.tk-menu-item:hover{background:#eff7f5 !important}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #176d68;outline-offset:2px}
+input::placeholder{color:#5f716b}
+.tk-cards{display:none}
+@media (max-width:767px){
+  .tk-sm-hide{display:none !important}
+  .tk-header{padding:0 16px !important}
+  .tk-side{height:auto !important;overflow-y:visible !important;flex:0 0 100% !important;width:100% !important;padding:8px 12px !important;border-right:0 !important;border-bottom:1px solid #e0efeb !important;overflow-x:auto}
+  .tk-nav{flex-direction:row !important;gap:4px !important}
+  .tk-group{display:contents !important}
+  .tk-group-title,.tk-side-note{display:none !important}
+  .tk-nav-item{flex:none !important;white-space:nowrap}
+  .tk-main{padding:16px 16px 28px !important;gap:16px !important}
+  .tk-h1{font-size:22px !important}
+  .tk-stat{padding:14px !important;gap:12px !important}
+  .tk-stat-icon{display:none !important}
+  .tk-table{display:none !important}
+  .tk-cards{display:flex !important}
+}
+</style>
+</helmet>
+<div class="tk-root" style="min-height: 1500px; display: flex; flex-direction: column; background: #fbfaf6; color: #263330; font-family: 'Noto Sans TC', system-ui, sans-serif; font-size: 16px; line-height: 24px">
+
+  <header class="tk-header" style="position: sticky; top: 0; z-index: 30; height: 64px; box-sizing: border-box; flex: none; background: #ffffff; border-bottom: 1px solid #e0efeb; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 24px">
+    <a href="{{ links.list }}" style="display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; color: #0d3e39">
+      <span style="width: 36px; height: 36px; border-radius: 10px; background: #176d68; color: #ffffff; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
+      </span>
+      <span>報修管理系統</span>
+    </a>
+
+    <div style="display: flex; align-items: center; gap: 4px">
+      <button type="button" class="tk-ghost tk-sm-hide" style="min-height: 48px; padding: 0 16px; border: 0; border-radius: 6px; background: transparent; color: #566761; font: inherit; font-size: 16px; line-height: 24px; font-weight: 600; display: flex; align-items: center; gap: 8px; cursor: pointer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
+        <span>繁體中文</span>
+      </button>
+
+      <button type="button" class="tk-ghost" aria-label="通知，3 則未讀" style="position: relative; width: 48px; height: 48px; border: 0; border-radius: 6px; background: transparent; color: #566761; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 1112 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg>
+        <span style="position: absolute; top: 6px; right: 5px; min-width: 18px; height: 18px; box-sizing: border-box; padding: 0 5px; border-radius: 999px; background: #b23a3a; color: #ffffff; font-size: 11px; font-weight: 500; display: flex; align-items: center; justify-content: center">3</span>
+      </button>
+
+      <button type="button" onClick="{{ toggleMenu }}" aria-haspopup="menu" aria-expanded="{{ menuOpen }}" aria-label="帳號選單" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 8px 0 6px; border: 0; border-radius: 999px; background: transparent; color: #263330; font: inherit; cursor: pointer">
+        <span style="width: 36px; height: 36px; border-radius: 999px; background: #c4e2dc; color: #12554f; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ userInitial }}</span>
+        <span class="tk-sm-hide" style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.3">
+          <span style="font-size: 14px; font-weight: 500">{{ userName }}</span>
+          <span style="font-size: 12px; color: #566761">{{ roleLabel }}</span>
+        </span>
+        <svg class="tk-sm-hide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#566761" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </div>
+
+    <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+      <div role="menu" aria-label="帳號選單" style="position: absolute; right: 16px; top: 60px; width: 232px; box-sizing: border-box; background: #ffffff; border: 1px solid #c4e2dc; border-radius: 8px; padding: 8px; box-shadow: 0 12px 32px rgba(13, 62, 57, 0.14); display: flex; flex-direction: column; gap: 2px">
+        <div style="padding: 10px 12px 12px; border-bottom: 1px solid #e0efeb; margin-bottom: 6px; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 14px; font-weight: 500">{{ userName }}</span>
+          <span style="font-size: 12px; color: #566761">staff@example.com</span>
+        </div>
+        <button type="button" role="menuitem" class="tk-menu-item" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: #263330; font: inherit; font-size: 16px; text-align: left; cursor: pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+          <span>個人設定</span>
+        </button>
+        <a href="{{ links.login }}" role="menuitem" class="tk-menu-item" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: #b23a3a; font: inherit; font-size: 16px; text-align: left; cursor: pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H5v16h4"/><path d="M16 8l4 4-4 4M20 12H9"/></svg>
+          <span>登出</span>
+        </a>
+      </div>
+    </sc-if>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; flex: 1; align-items: stretch">
+
+    <aside class="tk-side" style="position: sticky; top: 64px; align-self: flex-start; height: calc(100vh - 64px); overflow-y: auto; z-index: 20; flex: 0 0 248px; width: 248px; box-sizing: border-box; background: #ffffff; border-right: 1px solid #e0efeb; padding: 20px 14px; display: flex; flex-direction: column; gap: 20px">
+      <nav class="tk-nav" aria-label="主選單" style="display: flex; flex-direction: column; gap: 20px">
+
+        <div class="tk-group" style="display: flex; flex-direction: column; gap: 4px">
+          <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="4">
+            <a href="{{ n.href }}" class="tk-nav-item" aria-current="{{ n.current }}" style="display: flex; align-items: center; gap: 12px; min-height: 48px; box-sizing: border-box; padding: 0 12px; border-radius: 6px; {{ n.style }}">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ n.icon }}"/></svg>
+              <span>{{ n.label }}</span>
+              <sc-if value="{{ n.hasBadge }}" hint-placeholder-val="{{ false }}">
+                <span style="margin-left: 4px; min-width: 22px; height: 22px; box-sizing: border-box; padding: 0 6px; border-radius: 999px; background: #176d68; color: #ffffff; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center">12</span>
+              </sc-if>
+            </a>
+          </sc-for>
+        </div>
+      </nav>
+
+      <div class="tk-side-note" style="margin-top: auto; padding: 12px 14px; border-radius: 8px; background: #eff7f5; color: #566761; font-size: 12px; line-height: 16px">選單內容會依帳號的角色權限顯示。</div>
+    </aside>
+
+    <main class="tk-main" style="flex: 999 1 480px; min-width: 0; box-sizing: border-box; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 24px">
+
+      <!-- 原型示範：切換身分與狀態用，正式版移除 / prototype-only switcher -->
+      <div class="ad-demo" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 12px; border: 1px dashed #7b918a; border-radius: 8px; font-size: 12px; line-height: 16px; color: #566761">
+        <span>原型示範・檢視身分：</span>
+        <sc-for list="{{ demoRoles }}" as="d" hint-placeholder-count="5"><button type="button" aria-pressed="{{ d.on }}" onClick="{{ d.pick }}" style="{{ d.style }}">{{ d.label }}</button></sc-for>
+      </div>
+      <div class="ad-demo" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 12px; border: 1px dashed #7b918a; border-radius: 8px; font-size: 12px; line-height: 16px; color: #566761; margin-top: -12px">
+        <span>原型示範・單據狀態：</span>
+        <sc-for list="{{ demoStages }}" as="d" hint-placeholder-count="3"><button type="button" aria-pressed="{{ d.on }}" onClick="{{ d.pick }}" style="{{ d.style }}">{{ d.label }}</button></sc-for>
+        <button type="button" aria-pressed="{{ rejected }}" onClick="{{ toggleRejected }}" style="{{ rejectedStyle }}">客戶曾駁回</button>
+        <button type="button" aria-pressed="{{ odOn }}" onClick="{{ toggleOd }}" style="{{ odDemoStyle }}">待受理超過 15 分鐘</button>
+        <button type="button" aria-pressed="{{ vOn }}" onClick="{{ toggleVendorDemo }}" style="{{ vDemoStyle }}">已有原廠工單</button>
+      </div>
+
+      <sc-if value="{{ noAccess }}" hint-placeholder-val="{{ false }}">
+        <div role="alert" style="background: #ffffff; border: 1px solid #e0efeb; border-radius: 12px; box-shadow: 0 1px 2px rgba(13, 62, 57, 0.04), 0 6px 20px rgba(13, 62, 57, 0.05); padding: 48px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+          <span aria-hidden="true" style="width: 48px; height: 48px; border-radius: 999px; background: #e0efeb; color: #12554f; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+          <h1 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700; color: #0d3e39">您的角色無法查看報修單</h1>
+          <p style="margin: 0; max-width: 360px; font-size: 14px; line-height: 20px; color: #566761">分析人員可使用「報表統計」查看彙總資料。若需要處理報修單，請聯絡系統管理員調整權限。</p>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ hasAccess }}" hint-placeholder-val="{{ true }}">
+
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <a href="{{ links.list }}" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; width: fit-content; color: #176d68; font-weight: 500">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+          <span>返回報修單</span>
+        </a>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+            <h1 class="tk-h1" style="margin: 0; font-size: 28px; line-height: 36px; font-weight: 700; color: #0d3e39">SR-20261029-003</h1>
+            <span style="{{ stStyle }} height: 28px; padding: 0 12px; border-radius: 999px; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center">{{ stage }}</span>
+            <sc-if value="{{ odTag }}" hint-placeholder-val="{{ false }}"><span style="height: 28px; padding: 0 12px; border-radius: 999px; background: #fcecec; color: #b23a3a; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center">逾期未接</span></sc-if>
+            <sc-if value="{{ trackTag }}" hint-placeholder-val="{{ false }}"><span style="height: 28px; padding: 0 12px; border-radius: 999px; background: #edf6f7; color: #406e86; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center">追蹤中</span></sc-if>
+          </div>
+          <p style="margin: 0; color: #566761">揀貨站任務未自動派發</p>
+        </div>
+      </div>
+
+      <sc-if value="{{ viewOnly }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 8px; background: #edf6f7; color: #406e86; font-size: 14px; line-height: 20px">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
+          <span>{{ viewOnlyNote }}</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ flash }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 8px; background: #e0eee6; color: #276f57; font-size: 14px; line-height: 20px">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>
+          <span>{{ flash }}</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ acceptPanel }}" hint-placeholder-val="{{ true }}">
+        <section aria-labelledby="ad-ac" style="background: #ffffff; border: 1px solid #176d68; border-radius: 12px; box-shadow: 0 1px 2px rgba(13, 62, 57, 0.04), 0 6px 20px rgba(13, 62, 57, 0.05); padding: 24px; display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; align-items: flex-start; gap: 12px">
+            <span aria-hidden="true" style="width: 40px; height: 40px; flex: none; border-radius: 999px; background: #fff3db; color: #8a5a16; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+              <h2 id="ad-ac" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700; color: #0d3e39">{{ acceptTitle }}</h2>
+              <p style="margin: 0; font-size: 14px; line-height: 20px; color: #566761">{{ acceptDesc }}</p>
+            </div>
+          </div>
+          <sc-if value="{{ canAccept }}" hint-placeholder-val="{{ true }}">
+            <div class="ad-actions" style="display: flex; justify-content: flex-end">
+              <button type="button" onClick="{{ accept }}" class="tk-btn" style="min-height: 48px; padding: 12px 24px; border: 1px solid #287d74; border-radius: 6px; background-color: #176d68; background-image: radial-gradient(ellipse at top left, #287d74, transparent 70%); box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.18), 0 2px 4px 0 rgba(13, 62, 57, 0.12); color: #ffffff; font: inherit; font-size: 16px; line-height: 24px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 12px; cursor: pointer">受理</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ waitAccept }}" hint-placeholder-val="{{ false }}">
+            <div style="padding: 12px 16px; border-radius: 8px; background: #eff7f5; color: #566761; font-size: 14px; line-height: 20px">等待本專案接單人受理</div>
+          </sc-if>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ rejected }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="padding: 12px 16px; border-radius: 8px; background: #fff3db; color: #8a5a16; font-size: 14px; line-height: 20px">客戶在結案後 24 小時內駁回了這張單，原因：「重新啟動後問題又發生了。」請重新處理。</div>
+      </sc-if>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+        <div style="flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+
+          <section aria-labelledby="ad-pg" style="background: #ffffff; border: 1px solid #e0efeb; border-radius: 12px; box-shadow: 0 1px 2px rgba(13, 62, 57, 0.04), 0 6px 20px rgba(13, 62, 57, 0.05); padding: 24px; display: flex; flex-direction: column; gap: 20px">
+            <h2 id="ad-pg" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700; color: #0d3e39">處理進度</h2>
+            <ol style="list-style: none; margin: 0; padding: 0; display: flex; gap: 8px">
+              <sc-for list="{{ steps }}" as="p" hint-placeholder-count="3">
+                <li style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+                  <span aria-hidden="true" style="{{ p.bar }}"></span>
+                  <span style="display: flex; align-items: center; gap: 8px">
+                    <span aria-hidden="true" style="{{ p.dot }}">{{ p.num }}</span>
+                    <span class="ad-steplabel" style="{{ p.labelStyle }}">{{ p.label }}</span>
+                  </span>
+                  <span style="font-size: 12px; line-height: 16px; color: #566761">{{ p.time }}</span>
+                  <span style="font-size: 12px; line-height: 16px; color: #566761">{{ p.desc }}</span>
+                </li>
+              </sc-for>
+            </ol>
+            <div style="border-top: 1px solid #e0efeb; padding-top: 16px; display: flex; flex-direction: column; gap: 12px">
+              <h3 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">處理紀錄</h3>
+              <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px">
+                <sc-for list="{{ logs }}" as="l" hint-placeholder-count="3">
+                  <li style="display: flex; gap: 12px; font-size: 14px; line-height: 20px">
+                    <span aria-hidden="true" style="width: 8px; height: 8px; margin-top: 6px; flex: none; border-radius: 999px; background: #287d74"></span>
+                    <span style="flex: 1; min-width: 0">{{ l.text }}</span>
+                    <span style="flex: none; color: #566761">{{ l.time }}</span>
+                  </li>
+                </sc-for>
+              </ul>
+            </div>
+          </section>
+
+          <sc-if value="{{ notPending }}" hint-placeholder-val="{{ true }}">
+          <section aria-labelledby="ad-rp" style="background: #ffffff; border: 1px solid #e0efeb; border-radius: 12px; box-shadow: 0 1px 2px rgba(13, 62, 57, 0.04), 0 6px 20px rgba(13, 62, 57, 0.05); padding: 24px; display: flex; flex-direction: column; gap: 20px">
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <h2 id="ad-rp" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700; color: #0d3e39">處理回覆</h2>
+              <p style="margin: 0; font-size: 14px; line-height: 20px; color: #566761">客戶會在報修單詳情看到這裡的內容。處理中可隨時儲存；結案時兩欄都要填。結案後，客戶可在 24 小時內駁回一次。</p>
+            </div>
+
+            <sc-if value="{{ replyEmpty }}" hint-placeholder-val="{{ false }}">
+              <div style="padding: 24px 16px; border-radius: 8px; background: #eff7f5; color: #566761; text-align: center; font-size: 14px; line-height: 20px">{{ replyEmptyNote }}</div>
+            </sc-if>
+
+            <sc-if value="{{ replyForm }}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; flex-direction: column; gap: 16px">
+                <div style="display: flex; flex-direction: column; gap: 8px">
+                  <label for="ad-cause" style="display: flex; align-items: center; gap: 8px; font-weight: 600"><span>問題原因</span><span style="height: 20px; padding: 0 8px; border-radius: 999px; background: #fcecec; color: #b23a3a; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center">必填</span></label>
+                  <textarea id="ad-cause" rows="3" maxlength="500" value="{{ cause }}" onChange="{{ onCause }}" placeholder="說明問題發生的原因。" style="width: 100%; box-sizing: border-box; padding: 12px 16px; border: 1px solid #7b918a; border-radius: 6px; background: #ffffff; color: #263330; font: inherit; font-size: 16px; line-height: 24px; resize: vertical"></textarea>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 8px">
+                  <label for="ad-result" style="display: flex; align-items: center; gap: 8px; font-weight: 600"><span>處理結果</span><span style="height: 20px; padding: 0 8px; border-radius: 999px; background: #fcecec; color: #b23a3a; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center">必填</span></label>
+                  <textarea id="ad-result" rows="3" maxlength="500" value="{{ result }}" onChange="{{ onResult }}" placeholder="說明做了什麼處置、目前是否已排除。" style="width: 100%; box-sizing: border-box; padding: 12px 16px; border: 1px solid #7b918a; border-radius: 6px; background: #ffffff; color: #263330; font: inherit; font-size: 16px; line-height: 24px; resize: vertical"></textarea>
+                </div>
+                <div class="ad-actions" style="display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap">
+                  <span role="status" style="{{ hintStyle }}">{{ formHint }}</span>
+                  <button type="button" onClick="{{ saveDraft }}" class="ad-outline" style="min-height: 48px; padding: 12px 24px; border: 1px solid #7b918a; border-radius: 6px; background: #ffffff; color: #263330; font: inherit; font-size: 16px; line-height: 24px; font-weight: 600; display: flex; align-items: center; justify-content: center; cursor: pointer">儲存</button>
+                  <button type="button" onClick="{{ closeTicket }}" class="tk-btn" style="{{ closeStyle }}">結案</button>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ replyRead }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 16px">
+                <div style="display: flex; flex-direction: column; gap: 6px">
+                  <h3 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">問題原因</h3>
+                  <p style="margin: 0; padding: 12px 16px; border-radius: 8px; background: #eff7f5; font-size: 14px; line-height: 20px">{{ causeShown }}</p>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 6px">
+                  <h3 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">處理結果</h3>
+                  <p style="margin: 0; padding: 12px 16px; border-radius: 8px; background: #eff7f5; font-size: 14px; line-height: 20px">{{ resultShown }}</p>
+                </div>
+              </div>
+            </sc-if>
+          </section>
+
+          <section aria-labelledby="ad-nt" style="background: #ffffff; border: 1px solid #e0efeb; border-radius: 12px; box-shadow: 0 1px 2px rgba(13, 62, 57, 0.04), 0 6px 20px rgba(13, 62, 57, 0.05); padding: 24px; display: flex; flex-direction: column; gap: 20px">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+              <h2 id="ad-nt" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700; color: #0d3e39">內部備註</h2>
+              <span style="height: 24px; padding: 0 10px; border-radius: 999px; background: #fff3db; color: #8a5a16; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center">客戶看不到</span>
+            </div>
+            <sc-if value="{{ handoffNotice }}" hint-placeholder-val="{{ false }}">
+              <div role="status" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 8px; background: #fff3db; color: #8a5a16; font-size: 14px; line-height: 20px">
+                <span style="flex: 1">請先查看內部備註了解交接內容。</span>
+                <button type="button" onClick="{{ ackHandoff }}" class="ad-outline" style="min-height: 36px; padding: 0 12px; border: 1px solid #8a5a16; border-radius: 6px; background: #ffffff; color: #8a5a16; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">我知道了</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{ canNote }}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; flex-direction: column; gap: 12px">
+                <label for="ad-note" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">內部備註</label>
+                <textarea id="ad-note" rows="4" maxlength="1000" value="{{ noteText }}" onChange="{{ onNote }}" placeholder="只有內部人員看得到，例如現場狀況、待確認事項、交接內容。" style="width: 100%; box-sizing: border-box; padding: 12px 16px; border: 1px solid #7b918a; border-radius: 6px; background: #ffffff; color: #263330; font: inherit; font-size: 16px; line-height: 24px; resize: vertical"></textarea>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+                  <span style="flex: 1 1 200px; font-size: 12px; line-height: 16px; color: #566761">{{ noteMeta }}</span>
+                  <button type="button" onClick="{{ saveNote }}" class="ad-outline" style="min-height: 48px; padding: 12px 24px; border: 1px solid #7b918a; border-radius: 6px; background: #ffffff; color: #263330; font: inherit; font-size: 16px; line-height: 24px; font-weight: 600; display: flex; align-items: center; justify-content: center; cursor: pointer">儲存</button>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ noteReadOnly }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <p style="margin: 0; padding: 12px 16px; border-radius: 8px; background: #eff7f5; font-size: 14px; line-height: 20px; white-space: pre-wrap">{{ noteShown }}</p>
+                <span style="font-size: 12px; line-height: 16px; color: #566761">{{ noteMeta }}</span>
+              </div>
+            </sc-if>
+          </section>
+
+          <sc-if value="{{ vendorShow }}" hint-placeholder-val="{{ false }}">
+          <section aria-labelledby="ad-vd" style="background: #ffffff; border: 1px solid #e0efeb; border-radius: 12px; box-shadow: 0 1px 2px rgba(13, 62, 57, 0.04), 0 6px 20px rgba(13, 62, 57, 0.05); padding: 24px; display: flex; flex-direction: column; gap: 20px">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+              <h2 id="ad-vd" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700; color: #0d3e39">轉原廠工單</h2>
+              <span style="height: 24px; padding: 0 10px; border-radius: 999px; background: #fff3db; color: #8a5a16; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center">客戶看不到</span>
+            </div>
+            <p style="margin: 0; font-size: 14px; line-height: 20px; color: #566761">結案後若需要原廠後續處理，可建立一筆轉原廠工單（每張報修單最多一筆）。</p>
+            <sc-if value="{{ vendorCreateBtn }}" hint-placeholder-val="{{ true }}">
+              <div><button type="button" onClick="{{ openVendorForm }}" class="tk-btn" style="min-height: 48px; padding: 12px 24px; border: 1px solid #287d74; border-radius: 6px; background-color: #176d68; background-image: radial-gradient(ellipse at top left, #287d74, transparent 70%); box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.18), 0 2px 4px 0 rgba(13, 62, 57, 0.12); color: #ffffff; font: inherit; font-size: 16px; line-height: 24px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 12px; cursor: pointer; width: fit-content">建立轉原廠工單</button></div>
+            </sc-if>
+            <sc-if value="{{ vendorNoCreateNote }}" hint-placeholder-val="{{ false }}">
+              <div style="padding: 12px 16px; border-radius: 8px; background: #eff7f5; color: #566761; font-size: 14px; line-height: 20px">客戶駁回後不可再建立新的轉原廠工單。</div>
+            </sc-if>
+            <sc-if value="{{ vendorFormOpen }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 16px">
+                <div style="display: flex; flex-direction: column; gap: 8px">
+                  <label for="ad-vc" style="display: flex; align-items: center; gap: 8px; font-weight: 600"><span>工單內容</span><span style="height: 20px; padding: 0 8px; border-radius: 999px; background: #fcecec; color: #b23a3a; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center">必填</span></label>
+                  <textarea id="ad-vc" rows="3" maxlength="500" value="{{ vContent }}" onChange="{{ onVContent }}" placeholder="說明需要原廠處理的內容。" style="width: 100%; box-sizing: border-box; padding: 12px 16px; border: 1px solid #7b918a; border-radius: 6px; background: #ffffff; color: #263330; font: inherit; font-size: 16px; line-height: 24px; resize: vertical"></textarea>
+                  <sc-if value="{{ vErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; line-height: 20px; color: #b23a3a">請填寫工單內容。</span></sc-if>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 8px; max-width: 320px">
+                  <label for="ad-vt" style="display: flex; align-items: center; gap: 8px; font-weight: 600"><span>原廠完成時間</span><span style="height: 20px; padding: 0 8px; border-radius: 999px; background: #eff7f5; color: #566761; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center">選填</span></label>
+                  <input id="ad-vt" type="datetime-local" value="{{ vTime }}" onChange="{{ onVTime }}" style="width: 100%; height: 48px; box-sizing: border-box; padding: 0 16px; border: 1px solid #7b918a; border-radius: 6px; background: #ffffff; color: #263330; font: inherit; font-size: 16px">
+                </div>
+                <div class="ad-actions" style="display: flex; justify-content: flex-end; gap: 12px">
+                  <button type="button" onClick="{{ cancelVendorForm }}" class="ad-outline" style="min-height: 48px; padding: 12px 24px; border: 1px solid #7b918a; border-radius: 6px; background: #ffffff; color: #263330; font: inherit; font-size: 16px; line-height: 24px; font-weight: 600; cursor: pointer">取消</button>
+                  <button type="button" onClick="{{ saveVendor }}" class="tk-btn" style="min-height: 48px; padding: 12px 24px; border: 1px solid #287d74; border-radius: 6px; background-color: #176d68; background-image: radial-gradient(ellipse at top left, #287d74, transparent 70%); box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.18), 0 2px 4px 0 rgba(13, 62, 57, 0.12); color: #ffffff; font: inherit; font-size: 16px; line-height: 24px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 12px; cursor: pointer">儲存</button>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ vendorCard }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 16px">
+                <dl style="margin: 0; display: flex; flex-direction: column; gap: 14px; font-size: 14px; line-height: 20px">
+                  <div style="display: flex; flex-direction: column; gap: 2px"><dt style="color: #566761">工單內容</dt><dd style="margin: 0; font-weight: 500; white-space: pre-wrap">{{ vendor.content }}</dd></div>
+                  <div style="display: flex; flex-direction: column; gap: 2px"><dt style="color: #566761">原廠完成時間</dt><dd style="margin: 0; font-weight: 500">{{ vendorTimeShown }}</dd></div>
+                </dl>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: 8px; background: #eff7f5">
+                  <span style="display: flex; flex-direction: column"><span style="font-weight: 600">繼續追蹤</span><span style="font-size: 12px; line-height: 16px; color: #566761">開啟後，這張單會出現在報修單列表的「追蹤中」篩選。</span></span>
+                  <button type="button" role="switch" aria-checked="{{ vendorTrack }}" aria-label="繼續追蹤" onClick="{{ toggleTrack }}" disabled="{{ vendorLocked }}" style="{{ switchStyle }}"><span style="{{ knobStyle }}"></span></button>
+                </div>
+                <sc-if value="{{ vendorOps }}" hint-placeholder-val="{{ false }}">
+                  <div class="ad-actions" style="display: flex; justify-content: flex-end; gap: 12px">
+                    <button type="button" onClick="{{ deleteVendor }}" class="ad-outline" style="min-height: 48px; padding: 12px 24px; border: 1px solid #b23a3a; border-radius: 6px; background: #ffffff; color: #b23a3a; font: inherit; font-size: 16px; line-height: 24px; font-weight: 600; cursor: pointer">刪除</button>
+                    <button type="button" onClick="{{ editVendor }}" class="ad-outline" style="min-height: 48px; padding: 12px 24px; border: 1px solid #7b918a; border-radius: 6px; background: #ffffff; color: #263330; font: inherit; font-size: 16px; line-height: 24px; font-weight: 600; cursor: pointer">編輯</button>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-if>
+          </section>
+          </sc-if>
+          </sc-if>
+        </div>
+
+        <aside class="ad-side-col" aria-label="報修資料與處理人" style="flex: 1 1 280px; max-width: 360px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+
+          <section aria-labelledby="ad-hd" style="background: #ffffff; border: 1px solid #e0efeb; border-radius: 12px; box-shadow: 0 1px 2px rgba(13, 62, 57, 0.04), 0 6px 20px rgba(13, 62, 57, 0.05); padding: 24px; display: flex; flex-direction: column; gap: 16px">
+            <h2 id="ad-hd" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700; color: #0d3e39">處理人</h2>
+            <div style="display: flex; align-items: center; gap: 12px">
+              <span aria-hidden="true" style="{{ handlerAvStyle }}">{{ handlerInitial }}</span>
+              <span style="display: flex; flex-direction: column">
+                <span style="font-weight: 600">{{ handlerName }}</span>
+                <span style="font-size: 12px; line-height: 16px; color: #566761">{{ handlerSub }}</span>
+              </span>
+            </div>
+
+            <sc-if value="{{ showAssign }}" hint-placeholder-val="{{ true }}">
+              <div style="border-top: 1px solid #e0efeb; padding-top: 16px">
+                <button type="button" onClick="{{ openReassign }}" class="ad-outline" style="{{ outlineBtn }}; width: 100%">派工／改派</button>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ showAssignHint }}" hint-placeholder-val="{{ false }}">
+              <p style="margin: 0; padding-top: 12px; border-top: 1px solid #e0efeb; font-size: 12px; line-height: 16px; color: #566761">{{ assignHint }}</p>
+            </sc-if>
+          </section>
+
+          <section aria-labelledby="ad-inf" style="background: #ffffff; border: 1px solid #e0efeb; border-radius: 12px; box-shadow: 0 1px 2px rgba(13, 62, 57, 0.04), 0 6px 20px rgba(13, 62, 57, 0.05); padding: 24px; display: flex; flex-direction: column; gap: 16px">
+            <h2 id="ad-inf" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700; color: #0d3e39">報修資料</h2>
+            <dl style="margin: 0; display: flex; flex-direction: column; gap: 14px; font-size: 14px; line-height: 20px">
+              <sc-for list="{{ info }}" as="i" hint-placeholder-count="8">
+                <div style="display: flex; flex-direction: column; gap: 2px">
+                  <dt style="color: #566761">{{ i.k }}</dt>
+                  <dd style="margin: 0; font-weight: 500">{{ i.v }}</dd>
+                </div>
+              </sc-for>
+            </dl>
+            <div style="border-top: 1px solid #e0efeb; padding-top: 16px; display: flex; flex-direction: column; gap: 8px">
+              <span style="font-size: 14px; line-height: 20px; color: #566761">問題描述</span>
+              <p style="margin: 0; font-size: 14px; line-height: 20px">揀貨站排程後，新任務一直沒有自動派發給 AGV，需要手動重新整理才會出現。</p>
+              <div style="display: flex; gap: 8px">
+                <span style="width: 56px; height: 56px; border-radius: 8px; background: #e0efeb; color: #287d74; display: flex; align-items: center; justify-content: center" aria-label="錯誤畫面.png"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M3 16l5-5 4 4 3-3 6 6 M9 9.5a1.2 1.2 0 1 0 0-.01"/></svg></span>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ reassignOpen }}" hint-placeholder-val="{{ false }}">
+        <div role="dialog" aria-modal="true" aria-labelledby="ad-md" style="position: fixed; inset: 0; z-index: 60; background: rgba(13, 62, 57, 0.45); display: flex; align-items: center; justify-content: center; padding: 16px">
+          <div style="width: 100%; max-width: 480px; max-height: 100%; overflow-y: auto; box-sizing: border-box; background: #ffffff; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 20px">
+            <h2 id="ad-md" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700; color: #0d3e39">派工／改派</h2>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <label for="ad-pick" style="font-weight: 600">處理人</label>
+              <div style="position: relative; display: block">
+                <select id="ad-pick" onChange="{{ onPick }}" value="{{ pick }}" style="width: 100%; height: 48px; box-sizing: border-box; padding: 0 40px 0 16px; border: 1px solid #7b918a; border-radius: 6px; background: #ffffff; color: #263330; font: inherit; font-size: 16px; line-height: 24px; appearance: none; -webkit-appearance: none">
+                  <sc-for list="{{ people }}" as="o" hint-placeholder-count="3"><option value="{{ o.name }}" selected="{{ o.sel }}">{{ o.name }}</option></sc-for>
+                </select>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#566761" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 16px; top: 16px; pointer-events: none"><path d="M6 9l6 6 6-6"/></svg>
+              </div>
+              <span style="font-size: 12px; line-height: 16px; color: #566761">只列出本專案的處理人員與備用人員。</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <label for="ad-rn" style="display: flex; align-items: center; gap: 8px; font-weight: 600"><span>內部備註</span><span style="height: 24px; padding: 0 10px; border-radius: 999px; background: #fff3db; color: #8a5a16; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center">內部備註・客戶看不到</span></label>
+              <textarea id="ad-rn" rows="3" maxlength="300" value="{{ reNote }}" onChange="{{ onReNote }}" placeholder="選填，例如交接內容、優先順序、需要先確認的事項。" style="width: 100%; box-sizing: border-box; padding: 12px 16px; border: 1px solid #7b918a; border-radius: 6px; background: #ffffff; color: #263330; font: inherit; font-size: 16px; line-height: 24px; resize: vertical"></textarea>
+            </div>
+            <div class="ad-actions" style="display: flex; justify-content: flex-end; gap: 12px">
+              <button type="button" onClick="{{ closeReassign }}" class="ad-outline" style="{{ outlineBtn }}">取消</button>
+              <button type="button" onClick="{{ confirmReassign }}" class="tk-btn" style="min-height: 48px; padding: 12px 24px; border: 1px solid #287d74; border-radius: 6px; background-color: #176d68; background-image: radial-gradient(ellipse at top left, #287d74, transparent 70%); box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.18), 0 2px 4px 0 rgba(13, 62, 57, 0.12); color: #ffffff; font: inherit; font-size: 16px; line-height: 24px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 12px; cursor: pointer">確認</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"suffix":{"editor":null,"default":""},"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // 畫板之間的連結 / links between artboards
+    const _m = !!(this.props && this.props.suffix === 'Mobile');
+    const links = {
+      login: _m ? 'LoginMobile.dc.html' : 'Main.dc.html',
+      list: _m ? 'TicketsMobile.dc.html' : 'Tickets.dc.html',
+      maint: _m ? 'MaintenanceMobile.dc.html' : 'Maintenance.dc.html',
+      projects: _m ? 'ProjectsMobile.dc.html' : 'Projects.dc.html',
+      reports: _m ? 'ReportsMobile.dc.html' : 'Reports.dc.html'
+    };
+    const s = this.state || {};
+
+    // 身分 / viewers：處理人、非處理人、專案負責人、系統管理員、分析人員
+    const ACCEPTER = '張淑貞'; // 本專案接單人 / this project's order accepter
+    const viewers = {
+      accepter: { label: '一般人員（接單人）', name: ACCEPTER, role: '一般人員' },
+      handler: { label: '一般人員（處理人）', name: '陳志豪', role: '一般人員' },
+      staff: { label: '一般人員（非處理人）', name: '李建宏', role: '一般人員' },
+      lead: { label: '專案負責人', name: '劉美玲', role: '專案負責人' },
+      admin: { label: '系統管理員', name: '林管理員', role: '系統管理員' },
+      analyst: { label: '分析人員', name: '何俊宏', role: '分析人員' }
+    };
+    const vKey = s.viewer || 'admin';
+    const v = viewers[vKey];
+    const stage = s.stage || '處理中';
+    const order = ['待受理', '處理中', '已結案'];
+    const idx = order.indexOf(stage);
+    const rejected = !!s.rejected;
+    const handler = (s.handler !== undefined) ? s.handler : (idx === 0 ? '' : '陳志豪');
+    const isHandler = !!handler && v.name === handler && v.role === '一般人員';
+    const isAccepter = vKey === 'accepter';
+    const isAdmin = vKey === 'admin';
+    const canAct = isAdmin || isHandler; // 處理人與系統管理員可編輯
+    const hasAccess = vKey !== 'analyst';
+
+    // 身分切換 / stage 切換 的樣式
+    const on = 'min-height: 32px; padding: 0 12px; border: 1px solid #176d68; border-radius: 6px; background: #e0efeb; color: #12554f; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer';
+    const off = 'min-height: 32px; padding: 0 12px; border: 1px solid #c4e2dc; border-radius: 6px; background: #ffffff; color: #566761; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer';
+    const demoRoles = Object.keys(viewers).map((k) => ({ label: viewers[k].label, on: k === vKey, style: k === vKey ? on : off, pick: () => this.setState({ viewer: k }) }));
+    const closedDemo = { cause: '派發服務與排程服務的連線逾時設定不一致，尖峰時段新任務被丟棄。', result: '已統一逾時設定並重啟派發服務，實測 30 筆任務皆自動派發，此單結案。' };
+    const demoStages = order.map((n) => ({
+      label: n, on: n === stage, style: n === stage ? on : off,
+      pick: () => this.setState({
+        stage: n, rejected: false, handler: n === '待受理' ? '' : '陳志豪', vendor: null, vendorForm: false, reassign: false, handoff: false, noteDraft: undefined, closeErr: false, overdue: false, noteText: n === '待受理' ? '' : '已連到現場主機，確認派發服務的日誌有逾時紀錄。', noteBy: n === '待受理' ? '' : '陳志豪', noteAt: n === '待受理' ? '' : '今天 10:52',
+        cause: n === '已結案' ? closedDemo.cause : '', result: n === '已結案' ? closedDemo.result : '',
+        events: [], draftSaved: false, flash: ''
+      })
+    }));
+
+    // 處理進度 / progress
+    const meta = [
+      { time: '今天 10:15', desc: '黃大偉 提出報修' },
+      { time: '今天 10:40', desc: handler ? '由 ' + ACCEPTER + ' 受理，處理人 ' + handler : '' },
+      { time: '今天 14:05', desc: '問題已排除並結案' }
+    ];
+    const steps = order.map((label, i) => {
+      const reached = i <= idx && !(rejected && i === 2);
+      const done = reached && (i < idx || (i === idx && i === 2));
+      const current = reached && i === idx && !done;
+      const dot = 'width: 24px; height: 24px; flex: none; border-radius: 999px; box-sizing: border-box; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; ' +
+        (done ? 'background: #176d68; color: #ffffff;' : current ? 'background: #ffffff; color: #176d68; border: 2px solid #176d68;' : 'background: #e0efeb; color: #566761;');
+      return {
+        label, num: done ? '✓' : String(i + 1),
+        time: reached ? meta[i].time : '尚未進行', desc: reached ? meta[i].desc : '',
+        bar: 'height: 4px; border-radius: 2px; background: ' + (reached ? '#176d68' : '#e0efeb'),
+        dot, labelStyle: 'font-size: 14px; line-height: 20px; font-weight: ' + (current || done ? '700' : '500') + '; color: ' + (reached ? '#12554f' : '#566761')
+      };
+    });
+    // 處理紀錄：所有動作都帶姓名 / every action carries a name
+    const logs = [{ text: '黃大偉 建立報修單', time: '今天 10:15' }];
+    if (idx >= 1) {
+      logs.push({ text: ACCEPTER + ' 受理', time: '今天 10:40' });
+      logs.push({ text: ACCEPTER + ' 派工（' + ACCEPTER + ' → 陳志豪）', time: '今天 10:41' });
+    }
+    if (idx === 2 || rejected) logs.push({ text: '陳志豪 結案', time: '今天 14:05' });
+    if (rejected) logs.push({ text: '客戶 黃大偉 駁回結案，狀態改為「處理中」', time: '今天 15:20' });
+    (s.events || []).forEach((e) => logs.push(e));
+    logs.reverse();
+
+    // 處理回覆 / reply (給客戶看)
+    const cause = s.cause || '';
+    const result = s.result || '';
+    const hasText = cause.trim().length > 0 && result.trim().length > 0;
+    const canWrite = canAct && stage === '處理中';
+    const replyForm = canWrite;
+    const replyRead = stage === '已結案' || (!canWrite && stage === '處理中' && (cause || result));
+    const replyEmpty = !replyForm && !replyRead;
+    let replyEmptyNote = '';
+    if (stage === '待受理') replyEmptyNote = '受理後，處理人才能填寫問題原因與處理結果。';
+    else if (stage === '處理中') replyEmptyNote = '處理人尚未填寫問題原因與處理結果。';
+
+    // 內部備註：單一文字框，只留最後更新資訊 / one textbox, last-updated line only
+    const noteText = s.noteText !== undefined ? s.noteText : (idx === 0 ? '' : '已連到現場主機，確認派發服務的日誌有逾時紀錄。');
+    const noteBy = s.noteBy !== undefined ? s.noteBy : (idx === 0 ? '' : '陳志豪');
+    const noteAt = s.noteAt !== undefined ? s.noteAt : (idx === 0 ? '' : '今天 10:52');
+    const noteMeta = noteBy ? '最後由 ' + noteBy + ' 於 ' + noteAt + ' 更新' : '尚未填寫';
+    const canNote = canAct && stage !== '待受理';
+    const noteDraft = s.noteDraft !== undefined ? s.noteDraft : noteText;
+    const handoffNotice = !!s.handoff && isHandler && stage === '處理中';
+
+    // 派工 / 改派：只有本專案接單人與系統管理員 / only the accepter and admin
+    const pool = ['陳志豪', '李建宏', '王淑芬'];
+    const people = pool.filter((n) => n !== handler).map((name) => ({ name }));
+    const pick = (s.pick && people.some((p) => p.name === s.pick)) ? s.pick : people[0].name;
+    const peopleOpts = people.map((p) => ({ name: p.name, sel: p.name === pick }));
+    const canAccept = isAccepter && stage === '待受理';
+    const canReassign = (isAccepter || isAdmin) && stage === '處理中';
+    const showAssign = canReassign;
+    const showAssignHint = stage === '處理中' && !canReassign && vKey !== 'lead';
+    const assignHint = '如需轉派，請聯絡本專案接單人';
+    const primary = 'min-height: 48px; padding: 12px 24px; border: 1px solid #287d74; border-radius: 6px; background-color: #176d68; background-image: radial-gradient(ellipse at top left, #287d74, transparent 70%); box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.18), 0 2px 4px 0 rgba(13, 62, 57, 0.12); color: #ffffff; font: inherit; font-size: 16px; line-height: 24px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 12px; cursor: pointer';
+    const outline = 'min-height: 48px; padding: 12px 24px; border: 1px solid #7b918a; border-radius: 6px; background: #ffffff; color: #263330; font: inherit; font-size: 16px; line-height: 24px; font-weight: 600; display: flex; align-items: center; justify-content: center; cursor: pointer';
+        const closeStyle = primary;
+
+    // 檢視權限提示 / read-only note
+    let viewOnlyNote = '';
+    if (vKey === 'lead') viewOnlyNote = '專案負責人僅能檢視這張單。';
+    else if ((vKey === 'staff' || vKey === 'accepter') && !isHandler && stage !== '待受理') viewOnlyNote = handler ? '您不是這張單的處理人（' + handler + '），僅能檢視。' : '這張單尚未指派處理人，您僅能檢視。';
+    else if (stage === '已結案' && hasAccess) viewOnlyNote = '這張單已結案，內容僅供檢視。';
+
+    const userInitial = v.name.slice(0, 1);
+    const menuByRole = { '一般人員': ['tickets'], '專案負責人': ['tickets', 'maintenance', 'projects', 'reports'], '分析人員': ['reports'], '系統管理員': ['tickets', 'maintenance', 'projects', 'reports'] };
+    const navDefs = {
+      tickets: { label: '報修單', icon: 'M7 4h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M9 4h6v3H9z M9 12h6M9 16h4' },
+      maintenance: { label: '維護管理', icon: 'M4 7h10M18 7h2M4 17h2M10 17h10 M16 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z M8 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4z' },
+      projects: { label: '專案管理', icon: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' },
+      reports: { label: '報表統計', icon: 'M5 20V11M12 20V4M19 20v-7' }
+    };
+    const keys = menuByRole[v.role];
+    const activeKey = keys.indexOf('tickets') >= 0 ? 'tickets' : keys[0];
+    const navItems = keys.map((k) => ({
+      label: navDefs[k].label, icon: navDefs[k].icon, href: k === 'tickets' ? links.list : k === 'maintenance' ? links.maint : k === 'projects' ? links.projects : k === 'reports' ? links.reports : '#',
+      current: k === activeKey ? 'page' : 'false',
+      style: k === activeKey ? 'background:#e0efeb;color:#12554f;font-weight:700;' : 'color:#566761;font-weight:500;',
+      hasBadge: false
+    }));
+
+    // 轉原廠工單 / vendor ticket（結案後才可建立；最多一筆）
+    const vendor = s.vendor || null;
+    const vendorOps = canAct && stage === '已結案';
+    const vendorShow = stage === '已結案' || !!vendor;
+    const vendorFormOpen = !!s.vendorForm && vendorOps;
+    const vendorCreateBtn = vendorOps && !vendor && !vendorFormOpen && !rejected;
+    const vendorNoCreateNote = !vendor && !vendorOps && stage === '已結案' && false;
+    const vendorCard = !!vendor && !vendorFormOpen;
+    const vTrack = !!(vendor && vendor.track);
+    const vendorLocked = !vendorOps;
+    const fmtT = (t) => (t ? t.replace('T', ' ') : '尚未填寫');
+    const outlineBtn = outline;
+    const now = '剛剛';
+    return {
+      menuOpen: !!s.menuOpen, toggleMenu: () => this.setState({ menuOpen: !s.menuOpen }),
+      outlineBtn, peopleOpts, odTag: stage === '待受理' && !!s.overdue, trackTag: vTrack,
+      odOn: !!s.overdue, odDemoStyle: s.overdue ? on : off, toggleOd: () => this.setState({ overdue: !s.overdue }),
+      vOn: !!vendor, vDemoStyle: vendor ? on : off,
+      toggleVendorDemo: () => this.setState(vendor ? { vendor: null, vendorForm: false } : { stage: '已結案', handler: handler || '陳志豪', vendor: { content: '請原廠協助確認派發服務逾時的根本原因，並提供修正版本。', time: '', track: true } }),
+      vendorShow, vendorOps, vendorFormOpen, vendorCreateBtn, vendorNoCreateNote, vendorCard, vendor: vendor || {}, vendorTimeShown: fmtT(vendor && vendor.time),
+      vendorTrack: vTrack, vendorLocked,
+      switchStyle: 'flex: none; width: 48px; height: 28px; padding: 2px; box-sizing: border-box; border: 0; border-radius: 999px; display: flex; align-items: center; background: ' + (vTrack ? '#176d68' : '#7b918a') + '; cursor: ' + (vendorLocked ? 'not-allowed' : 'pointer') + '; opacity: ' + (vendorLocked ? '0.6' : '1'),
+      knobStyle: 'width: 24px; height: 24px; border-radius: 999px; background: #ffffff; transition: transform .15s; transform: translateX(' + (vTrack ? '20px' : '0') + ')',
+      vContent: s.vContent !== undefined ? s.vContent : '', vTime: s.vTime !== undefined ? s.vTime : '', vErr: !!s.vErr,
+      onVContent: (e) => this.setState({ vContent: (e && e.target && e.target.value) || '', vErr: false }),
+      onVTime: (e) => this.setState({ vTime: (e && e.target && e.target.value) || '' }),
+      openVendorForm: () => this.setState({ vendorForm: true, vContent: '', vTime: '', vErr: false }),
+      editVendor: () => this.setState({ vendorForm: true, vContent: vendor.content, vTime: vendor.time || '', vErr: false }),
+      cancelVendorForm: () => this.setState({ vendorForm: false, vErr: false }),
+      saveVendor: () => {
+        const st = this.state || {};
+        const c = (st.vContent || '').trim();
+        if (!c) { this.setState({ vErr: true }); return; }
+        const isNew = !vendor;
+        this.setState({ vendor: { content: c, time: st.vTime || '', track: vendor ? vendor.track : false }, vendorForm: false, vErr: false,
+          events: (st.events || []).concat([{ text: v.name + (isNew ? ' 建立轉原廠工單' : ' 編輯轉原廠工單'), time: now }]) });
+      },
+      deleteVendor: () => this.setState({ vendor: null, vendorForm: false, events: ((this.state || {}).events || []).concat([{ text: v.name + ' 刪除轉原廠工單', time: now }]) }),
+      toggleTrack: () => { if (vendorLocked || !vendor) return; this.setState({ vendor: { content: vendor.content, time: vendor.time, track: !vendor.track } }); },
+      reassignOpen: !!s.reassign, reNote: s.reNote || '',
+      openReassign: () => this.setState({ reassign: true, reNote: '', pick: undefined }),
+      closeReassign: () => this.setState({ reassign: false }),
+      onReNote: (e) => this.setState({ reNote: (e && e.target && e.target.value) || '' }),
+      confirmReassign: () => {
+        const st = this.state || {};
+        const rn = (st.reNote || '').trim();
+        const patch = { reassign: false, handler: pick, handoff: true, events: (st.events || []).concat([{ text: v.name + ' 改派（' + handler + ' → ' + pick + '）', time: now }]), flash: '已改派給 ' + pick + '。' };
+        if (rn) { patch.noteText = rn; patch.noteDraft = rn; patch.noteBy = v.name; patch.noteAt = now; }
+        this.setState(patch);
+      },
+      handoffNotice, ackHandoff: () => this.setState({ handoff: false }),
+      links, navItems, roleLabel: v.role, userName: v.name, userInitial,
+      demoRoles, demoStages, rejected,
+      rejectedStyle: rejected ? on : off,
+      toggleRejected: () => this.setState({ rejected: !(this.state && this.state.rejected), stage: '處理中', handler: (this.state && this.state.handler !== undefined && this.state.handler) ? this.state.handler : '陳志豪' }),
+      hasAccess, noAccess: !hasAccess,
+      stage, stStyle: { '待受理': 'color:#8a5a16;background:#fff3db;', '處理中': 'color:#406e86;background:#edf6f7;', '已結案': 'color:#276f57;background:#e0eee6;' }[stage],
+      viewOnly: !!viewOnlyNote, viewOnlyNote,
+      steps, logs,
+      replyForm, replyRead, replyEmpty, replyEmptyNote,
+      cause, result,
+      causeShown: cause || '（尚未填寫）', resultShown: result || '（尚未填寫）',
+      onCause: (e) => this.setState({ cause: (e && e.target && e.target.value) || '' }),
+      onResult: (e) => this.setState({ result: (e && e.target && e.target.value) || '' }),
+      formHint: s.closeErr ? '請填寫問題原因與處理結果後再結案' : (s.draftSaved ? '已儲存。' : '處理中可隨時儲存；結案後客戶可在 24 小時內駁回一次。'),
+      hintStyle: 'flex: 1 1 200px; font-size: 14px; line-height: 20px; color: ' + (s.closeErr ? '#b23a3a' : '#566761'),
+      closeStyle,
+      saveDraft: () => this.setState({ draftSaved: true, closeErr: false }),
+      closeTicket: () => {
+        const st = this.state || {};
+        if (!((st.cause || '').trim() && (st.result || '').trim())) { this.setState({ closeErr: true }); return; }
+        this.setState({ stage: '已結案', rejected: false, closeErr: false, draftSaved: false, events: (st.events || []).concat([{ text: handler + ' 結案', time: now }]) });
+      },
+      canNote, noteText: noteDraft, noteMeta, noteReadOnly: !canNote && stage !== '待受理', noteShown: noteText || '（尚未填寫）',
+      onNote: (e) => this.setState({ noteDraft: (e && e.target && e.target.value) || '' }),
+      saveNote: () => { const t = (((this.state || {}).noteDraft !== undefined ? this.state.noteDraft : noteText) || '').trim(); this.setState({ noteText: t, noteDraft: t, noteBy: v.name, noteAt: now, flash: '內部備註已儲存。' }); },
+      handlerName: handler || '尚未指派',
+      handlerInitial: handler ? handler.slice(0, 1) : '–',
+      handlerSub: handler ? (handler === ACCEPTER ? '一般人員・本專案接單人' : '一般人員') : '由本專案接單人受理後成為處理人',
+      handlerAvStyle: 'width: 40px; height: 40px; flex: none; border-radius: 999px; font-weight: 700; display: flex; align-items: center; justify-content: center; ' + (handler ? 'background: #c4e2dc; color: #12554f;' : 'background: #f5f2eb; color: #566761;'),
+      showAssign, showAssignHint, assignHint,
+      notPending: stage !== '待受理',
+      acceptPanel: stage === '待受理',
+      canAccept,
+      waitAccept: !canAccept,
+      acceptTitle: canAccept ? '受理這張報修單' : '等待受理',
+      acceptDesc: canAccept ? '您是本專案的接單人。按下「受理」後，狀態會變成「處理中」，您會成為處理人；之後可再派工給其他人。' : '這張單還沒有人受理。' + (s.overdue ? '已超過 15 分鐘未受理。' : ''),
+      accept: () => this.setState({ stage: '處理中', handler: ACCEPTER, flash: '已受理，您目前是處理人。', events: ((this.state || {}).events || []).concat([{ text: ACCEPTER + ' 受理', time: now }]) }),
+      flash: s.flash || '',
+      people: peopleOpts, pick,
+      onPick: (e) => this.setState({ pick: (e && e.target && e.target.value) || '' }),
+      info: [
+        { k: '報修人', v: '黃大偉' },
+        { k: '公司', v: '示範公司 A' },
+        { k: '專案', v: '示範專案 A2' },
+        { k: '類別', v: '軟體' },
+        { k: '本專案接單人', v: ACCEPTER },
+        { k: '站別', v: '揀貨站' },
+        { k: '功能', v: '任務派發' },
+        { k: '建立時間', v: '今天 10:15' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+/// 回報單操作類型：建立／接單／指派／結單／駁回
+enum ReportLogType {
+  create
+  accept
+  dispatch
+  complete
+  reject
+}
+
+/// 回報單操作紀錄
+model ReportLog {
+  /// 紀錄列唯一識別碼
+  id         Int           @id @default(autoincrement())
+  /// 所屬回報單
+  reportId   String        @map("report_id") @db.Char(36)
+  /// 操作類型
+  type       ReportLogType
+  /// 紀錄的對象使用者；create 為建單者本人（回報人），dispatch 為被指派者，其餘類型為執行者
+  userId     String        @map("user_id") @db.Char(36)
+  /// 建立者識別；即實際執行該動作的使用者
+  createId   String        @map("create_id") @db.Char(36)
+  /// 建立時間；即該動作的發生時間
+  createTime DateTime      @default(now()) @map("create_time")
+  /// 最後更新者識別
+  updateId   String?       @map("update_id") @db.Char(36)
+  /// 最後更新時間
+  updateTime DateTime?     @map("update_time")
+
+  /// 關聯回報單
+  report ProjectReport @relation(fields: [reportId], references: [id])
+  /// 關聯對象使用者
+  user   User          @relation(fields: [userId], references: [id])
+
+  @@index([reportId])
+  @@map("report_logs")
+}

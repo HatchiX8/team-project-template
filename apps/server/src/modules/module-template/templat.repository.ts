@@ -7,15 +7,15 @@ import type {
 /** 尚未接 DB，先用記憶體模擬 */
 const items: TemplateItem[] = [];
 
-export async function findAll(): Promise<TemplateItem[]> {
-  return [...items];
+export function findAll(): Promise<TemplateItem[]> {
+  return Promise.resolve([...items]);
 }
 
-export async function findById(id: string): Promise<TemplateItem | null> {
-  return items.find((item) => item.id === id) ?? null;
+export function findById(id: string): Promise<TemplateItem | null> {
+  return Promise.resolve(items.find((item) => item.id === id) ?? null);
 }
 
-export async function create(data: CreateTemplateBody): Promise<TemplateItem> {
+export function create(data: CreateTemplateBody): Promise<TemplateItem> {
   const item: TemplateItem = {
     id: String(items.length + 1),
     title: data.title,
@@ -23,24 +23,24 @@ export async function create(data: CreateTemplateBody): Promise<TemplateItem> {
     createdAt: new Date().toISOString(),
   };
   items.push(item);
-  return item;
+  return Promise.resolve(item);
 }
 
-export async function update(
+export function update(
   id: string,
   data: UpdateTemplateBody,
 ): Promise<TemplateItem | null> {
   const index = items.findIndex((item) => item.id === id);
-  if (index < 0) return null;
+  if (index < 0) return Promise.resolve(null);
 
-  items[index] = { ...items[index]!, ...data };
-  return items[index]!;
+  items[index] = { ...items[index], ...data };
+  return Promise.resolve(items[index]);
 }
 
-export async function remove(id: string): Promise<boolean> {
+export function remove(id: string): Promise<boolean> {
   const index = items.findIndex((item) => item.id === id);
-  if (index < 0) return false;
+  if (index < 0) return Promise.resolve(false);
 
   items.splice(index, 1);
-  return true;
+  return Promise.resolve(true);
 }

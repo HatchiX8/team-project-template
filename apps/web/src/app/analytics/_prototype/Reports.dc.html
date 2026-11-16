@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>報表統計（後台）</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+.tk-nav-item:hover{background:#eff7f5}
+.tk-row:hover{background:#eff7f5}
+.tk-idlink::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0}
+.tk-idlink:hover{text-decoration:underline}
+.tk-row button{position:relative;z-index:1}
+.tk-btn:hover{border-color:#176d68 !important;background-color:#12554f !important}
+.tk-btn:active{background-color:#0d3e39 !important;box-shadow:none !important}
+.tk-stat-btn{font:inherit;color:inherit;cursor:pointer}
+.tk-stat-btn:hover{border-color:#287d74 !important}
+.tk-ghost:hover{background:#e0efeb !important}
+.tk-menu-item:hover{background:#eff7f5 !important}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #176d68;outline-offset:2px}
+input::placeholder{color:#5f716b}
+.tk-cards{display:none}
+.rp-cards{display:none}
+input[type=date]:focus-visible{outline:2px solid #176d68;outline-offset:2px}
+@media (max-width:767px){
+  .tk-sm-hide{display:none !important}
+  .tk-header{padding:0 16px !important}
+  .tk-side{height:auto !important;overflow-y:visible !important;flex:0 0 100% !important;width:100% !important;padding:8px 12px !important;border-right:0 !important;border-bottom:1px solid #e0efeb !important;overflow-x:auto}
+  .tk-nav{flex-direction:row !important;gap:4px !important}
+  .tk-group{display:contents !important}
+  .tk-group-title,.tk-side-note{display:none !important}
+  .tk-nav-item{flex:none !important;white-space:nowrap}
+  .tk-main{padding:16px 16px 28px !important;gap:16px !important}
+  .tk-h1{font-size:22px !important}
+  .tk-stat{padding:14px !important;gap:12px !important}
+  .tk-stat-icon{display:none !important}
+  .tk-table{display:none !important}
+  .tk-cards{display:flex !important}
+  .rp-table{display:none !important}
+  .rp-cards{display:flex !important}
+}
+</style>
+</helmet>
+<div class="tk-root" style="min-height: 1100px; display: flex; flex-direction: column; background: #fbfaf6; color: #263330; font-family: 'Noto Sans TC', system-ui, sans-serif; font-size: 16px; line-height: 24px">
+
+  <header class="tk-header" style="position: sticky; top: 0; z-index: 30; height: 64px; box-sizing: border-box; flex: none; background: #ffffff; border-bottom: 1px solid #e0efeb; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 24px">
+    <a href="#" style="display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; color: #0d3e39">
+      <span style="width: 36px; height: 36px; border-radius: 10px; background: #176d68; color: #ffffff; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
+      </span>
+      <span>報修管理系統</span>
+    </a>
+
+    <div style="display: flex; align-items: center; gap: 4px">
+      <button type="button" class="tk-ghost tk-sm-hide" style="min-height: 48px; padding: 0 16px; border: 0; border-radius: 6px; background: transparent; color: #566761; font: inherit; font-size: 16px; line-height: 24px; font-weight: 600; display: flex; align-items: center; gap: 8px; cursor: pointer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
+        <span>繁體中文</span>
+      </button>
+
+      <button type="button" class="tk-ghost" aria-label="通知，3 則未讀" style="position: relative; width: 48px; height: 48px; border: 0; border-radius: 6px; background: transparent; color: #566761; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 1112 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg>
+        <span style="position: absolute; top: 6px; right: 5px; min-width: 18px; height: 18px; box-sizing: border-box; padding: 0 5px; border-radius: 999px; background: #b23a3a; color: #ffffff; font-size: 11px; font-weight: 500; display: flex; align-items: center; justify-content: center">3</span>
+      </button>
+
+      <button type="button" onClick="{{ toggleMenu }}" aria-haspopup="menu" aria-expanded="{{ menuOpen }}" aria-label="帳號選單" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 8px 0 6px; border: 0; border-radius: 999px; background: transparent; color: #263330; font: inherit; cursor: pointer">
+        <span style="width: 36px; height: 36px; border-radius: 999px; background: #c4e2dc; color: #12554f; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center">楊</span>
+        <span class="tk-sm-hide" style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.3">
+          <span style="font-size: 14px; font-weight: 500">楊佳穎</span>
+          <span style="font-size: 12px; color: #566761">{{ roleLabel }}</span>
+        </span>
+        <svg class="tk-sm-hide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#566761" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </div>
+
+    <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+      <div role="menu" aria-label="帳號選單" style="position: absolute; right: 16px; top: 60px; width: 232px; box-sizing: border-box; background: #ffffff; border: 1px solid #c4e2dc; border-radius: 8px; padding: 8px; box-shadow: 0 12px 32px rgba(13, 62, 57, 0.14); display: flex; flex-direction: column; gap: 2px">
+        <div style="padding: 10px 12px 12px; border-bottom: 1px solid #e0efeb; margin-bottom: 6px; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 14px; font-weight: 500">楊佳穎</span>
+          <span style="font-size: 12px; color: #566761">service.lead@example.com</span>
+        </div>
+        <button type="button" role="menuitem" class="tk-menu-item" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: #263330; font: inherit; font-size: 16px; text-align: left; cursor: pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+          <span>個人設定</span>
+        </button>
+        <a href="{{ links.login }}" role="menuitem" class="tk-menu-item" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: #b23a3a; font: inherit; font-size: 16px; text-align: left; cursor: pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H5v16h4"/><path d="M16 8l4 4-4 4M20 12H9"/></svg>
+          <span>登出</span>
+        </a>
+      </div>
+    </sc-if>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; flex: 1; align-items: stretch">
+
+    <aside class="tk-side" style="position: sticky; top: 64px; align-self: flex-start; height: calc(100vh - 64px); overflow-y: auto; z-index: 20; flex: 0 0 248px; width: 248px; box-sizing: border-box; background: #ffffff; border-right: 1px solid #e0efeb; padding: 20px 14px; display: flex; flex-direction: column; gap: 20px">
+      <nav class="tk-nav" aria-label="主選單" style="display: flex; flex-direction: column; gap: 20px">
+
+        <div class="tk-group" style="display: flex; flex-direction: column; gap: 4px">
+          <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="4">
+            <a href="{{ n.href }}" class="tk-nav-item" aria-current="{{ n.current }}" style="display: flex; align-items: center; gap: 12px; min-height: 48px; box-sizing: border-box; padding: 0 12px; border-radius: 6px; {{ n.style }}">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ n.icon }}"/></svg>
+              <span>{{ n.label }}</span>
+              <sc-if value="{{ n.hasBadge }}" hint-placeholder-val="{{ false }}">
+                <span style="margin-left: 4px; min-width: 22px; height: 22px; box-sizing: border-box; padding: 0 6px; border-radius: 999px; background: #176d68; color: #ffffff; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center">12</span>
+              </sc-if>
+            </a>
+          </sc-for>
+        </div>
+      </nav>
+
+      <div class="tk-side-note" style="margin-top: auto; padding: 12px 14px; border-radius: 8px; background: #eff7f5; color: #566761; font-size: 12px; line-height: 16px">選單內容會依帳號的角色權限顯示。</div>
+    </aside>
+
+    <main class="tk-main" style="flex: 999 1 480px; min-width: 0; box-sizing: border-box; padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 24px">
+      <!-- 原型示範：切換檢視身分用，正式版移除 / prototype-only role switcher -->
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 12px; border: 1px dashed #7b918a; border-radius: 8px; font-size: 12px; line-height: 16px; color: #566761">
+        <span>原型示範・檢視身分：</span>
+        <sc-for list="{{ demoRoles }}" as="d" hint-placeholder-count="3"><button type="button" aria-pressed="{{ d.on }}" onClick="{{ d.pick }}" style="{{ d.style }}">{{ d.label }}</button></sc-for>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <h1 class="tk-h1" style="margin: 0; font-size: 28px; line-height: 36px; font-weight: 700; color: #0d3e39">報表統計</h1>
+        <p style="margin: 0; color: #566761; line-height: 1.6">{{ scopeNote }}</p>
+      </div>
+
+      <section aria-label="查詢條件" style="background: #ffffff; border: 1px solid #e0efeb; border-radius: 12px; box-shadow: 0 1px 2px rgba(13, 62, 57, 0.04), 0 6px 20px rgba(13, 62, 57, 0.05); box-sizing: border-box; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; flex-wrap: wrap; gap: 16px">
+          <div style="flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+            <label for="rp-co" style="font-weight: 600">公司<span style="margin-left: 8px; font-size: 12px; font-weight: 500; color: #566761">選填</span></label>
+            <div style="position: relative; display: block"><select id="rp-co" onChange="{{ onCompany }}" value="{{ fCompany }}" style="width: 100%; height: 48px; box-sizing: border-box; padding: 0 40px 0 16px; border: 1px solid #7b918a; border-radius: 6px; background: #ffffff; color: #263330; font: inherit; font-size: 16px; line-height: 24px; appearance: none; -webkit-appearance: none"><sc-for list="{{ companyOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.label }}</option></sc-for></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#566761" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 16px; top: 16px; pointer-events: none"><path d="M6 9l6 6 6-6"/></svg></div>
+          </div>
+          <div style="flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+            <label for="rp-pj" style="font-weight: 600">專案<span style="{{ pjTagStyle }}">{{ pjTag }}</span></label>
+            <div style="position: relative; display: block"><select id="rp-pj" onChange="{{ onProject }}" value="{{ fProject }}" style="width: 100%; height: 48px; box-sizing: border-box; padding: 0 40px 0 16px; border: 1px solid #7b918a; border-radius: 6px; background: #ffffff; color: #263330; font: inherit; font-size: 16px; line-height: 24px; appearance: none; -webkit-appearance: none"><sc-for list="{{ projectOpts }}" as="o" hint-placeholder-count="5"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.label }}</option></sc-for></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#566761" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 16px; top: 16px; pointer-events: none"><path d="M6 9l6 6 6-6"/></svg></div>
+          </div>
+          <div style="flex: 1 1 160px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+            <label for="rp-st" style="font-weight: 600">開始日期</label>
+            <input id="rp-st" type="date" value="{{ fStart }}" onChange="{{ onStart }}" style="width: 100%; height: 48px; box-sizing: border-box; padding: 0 16px; border: 1px solid #7b918a; border-radius: 6px; background: #ffffff; color: #263330; font: inherit; font-size: 16px; line-height: 24px">
+          </div>
+          <div style="flex: 1 1 160px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+            <label for="rp-en" style="font-weight: 600">結束日期</label>
+            <input id="rp-en" type="date" value="{{ fEnd }}" onChange="{{ onEnd }}" style="width: 100%; height: 48px; box-sizing: border-box; padding: 0 16px; border: 1px solid #7b918a; border-radius: 6px; background: #ffffff; color: #263330; font: inherit; font-size: 16px; line-height: 24px">
+          </div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+          <div role="group" aria-label="分組方式" style="display: flex; flex-direction: column; gap: 8px">
+            <span style="font-weight: 600">分組方式</span>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{ groupOpts }}" as="g" hint-placeholder-count="3"><button type="button" aria-pressed="{{ g.on }}" onClick="{{ g.pick }}" style="{{ g.style }}">{{ g.label }}</button></sc-for></div>
+          </div>
+          <button type="button" onClick="{{ run }}" class="tk-btn" style="min-height: 48px; padding: 12px 24px; border: 1px solid #287d74; border-radius: 6px; background-color: #176d68; background-image: radial-gradient(ellipse at top left, #287d74, transparent 70%); box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.18), 0 2px 4px 0 rgba(13, 62, 57, 0.12); color: #ffffff; font: inherit; font-size: 16px; line-height: 24px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 12px; cursor: pointer">查詢</button>
+        </div>
+        <sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}">
+          <div role="alert" style="padding: 12px 16px; border-radius: 8px; background: #fcecec; color: #b23a3a; font-size: 14px; line-height: 20px"><sc-for list="{{ errors }}" as="e" hint-placeholder-count="1"><div>{{ e.text }}</div></sc-for></div>
+        </sc-if>
+        <span style="font-size: 12px; line-height: 16px; color: #566761">期間含起訖日，最長 1 年；依報修單建立時間統計，以台灣時間（24 小時制）計算。</span>
+      </section>
+
+      <sc-if value="{{ showResult }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-wrap: wrap; gap: 16px">
+        <div class="rp-stat" style="flex: 1 1 200px; min-width: 0; background: #ffffff; border: 1px solid #e0efeb; border-radius: 12px; box-shadow: 0 1px 2px rgba(13, 62, 57, 0.04), 0 6px 20px rgba(13, 62, 57, 0.05); box-sizing: border-box; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 14px; line-height: 20px; color: #566761">報修單數</span>
+          <span style="font-size: 28px; line-height: 36px; font-weight: 700; color: #0d3e39">{{ tot.count }}</span>
+          <span style="font-size: 12px; line-height: 16px; color: #566761">期間內建立的報修單</span>
+        </div>
+        <div class="rp-stat" style="flex: 1 1 200px; min-width: 0; background: #ffffff; border: 1px solid #e0efeb; border-radius: 12px; box-shadow: 0 1px 2px rgba(13, 62, 57, 0.04), 0 6px 20px rgba(13, 62, 57, 0.05); box-sizing: border-box; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 14px; line-height: 20px; color: #566761">結案率</span>
+          <span style="font-size: 28px; line-height: 36px; font-weight: 700; color: #0d3e39">{{ tot.rate }}</span>
+          <span style="font-size: 12px; line-height: 16px; color: #566761">目前已結案 ÷ 報修單數</span>
+        </div>
+        <div class="rp-stat" style="flex: 1 1 200px; min-width: 0; background: #ffffff; border: 1px solid #e0efeb; border-radius: 12px; box-shadow: 0 1px 2px rgba(13, 62, 57, 0.04), 0 6px 20px rgba(13, 62, 57, 0.05); box-sizing: border-box; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 14px; line-height: 20px; color: #566761">平均接單時數</span>
+          <span style="font-size: 28px; line-height: 36px; font-weight: 700; color: #0d3e39">{{ tot.avg }}</span>
+          <span style="font-size: 12px; line-height: 16px; color: #566761">建立 → 受理，單位：小時</span>
+        </div>
+        <div class="rp-stat" style="flex: 1 1 200px; min-width: 0; background: #ffffff; border: 1px solid #e0efeb; border-radius: 12px; box-shadow: 0 1px 2px rgba(13, 62, 57, 0.04), 0 6px 20px rgba(13, 62, 57, 0.05); box-sizing: border-box; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 14px; line-height: 20px; color: #566761">逾時未接單次數</span>
+          <span style="font-size: 28px; line-height: 36px; font-weight: 700; color: #b23a3a">{{ tot.late }}</span>
+          <span style="font-size: 12px; line-height: 16px; color: #566761">超過 15 分鐘才受理，或仍未受理</span>
+        </div>
+      </div>
+
+      <section aria-label="統計結果" style="background: #ffffff; border: 1px solid #e0efeb; border-radius: 12px; box-shadow: 0 1px 2px rgba(13, 62, 57, 0.04), 0 6px 20px rgba(13, 62, 57, 0.05); box-sizing: border-box; overflow: hidden">
+        <div style="padding: 16px 24px; border-bottom: 1px solid #e0efeb; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+          <h2 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700; color: #0d3e39">{{ groupTitle }}</h2>
+          <span style="font-size: 14px; color: #566761">{{ rangeText }}</span>
+        </div>
+        <sc-if value="{{ hasRows }}" hint-placeholder-val="{{ true }}">
+        <div class="rp-table" role="table" aria-label="統計結果" style="font-size: 14px; line-height: 20px">
+          <div role="row" style="display: flex; background: #eff7f5; color: #566761; font-weight: 600">
+            <div role="columnheader" style="flex: 2 1 0; min-width: 0; padding: 12px 24px">{{ groupCol }}</div>
+            <div role="columnheader" style="flex: 1 1 0; padding: 12px 8px; text-align: right">報修單數</div>
+            <div role="columnheader" style="flex: 1 1 0; padding: 12px 8px; text-align: right">結案率</div>
+            <div role="columnheader" style="flex: 1 1 0; padding: 12px 8px; text-align: right">平均接單時數</div>
+            <div role="columnheader" style="flex: 1 1 0; padding: 12px 24px 12px 8px; text-align: right">逾時未接單次數</div>
+          </div>
+          <sc-for list="{{ rows }}" as="r" hint-placeholder-count="4">
+            <div role="row" class="tk-row" style="display: flex; align-items: center; border-top: 1px solid #e0efeb">
+              <div role="cell" style="flex: 2 1 0; min-width: 0; padding: 14px 24px; font-weight: 500">{{ r.key }}</div>
+              <div role="cell" style="flex: 1 1 0; padding: 14px 8px; text-align: right">{{ r.count }}</div>
+              <div role="cell" style="flex: 1 1 0; padding: 14px 8px; text-align: right">{{ r.rate }}</div>
+              <div role="cell" style="flex: 1 1 0; padding: 14px 8px; text-align: right">{{ r.avg }}</div>
+              <div role="cell" style="flex: 1 1 0; padding: 14px 24px 14px 8px; text-align: right; color: #b23a3a; font-weight: 600">{{ r.late }}</div>
+            </div>
+          </sc-for>
+          <div role="row" style="display: flex; align-items: center; border-top: 2px solid #c4e2dc; background: #fbfaf6; font-weight: 700">
+            <div role="cell" style="flex: 2 1 0; padding: 14px 24px">合計</div>
+            <div role="cell" style="flex: 1 1 0; padding: 14px 8px; text-align: right">{{ tot.count }}</div>
+            <div role="cell" style="flex: 1 1 0; padding: 14px 8px; text-align: right">{{ tot.rate }}</div>
+            <div role="cell" style="flex: 1 1 0; padding: 14px 8px; text-align: right">{{ tot.avg }}</div>
+            <div role="cell" style="flex: 1 1 0; padding: 14px 24px 14px 8px; text-align: right; color: #b23a3a">{{ tot.late }}</div>
+          </div>
+        </div>
+        <div class="rp-cards" style="flex-direction: column">
+          <sc-for list="{{ rows }}" as="r" hint-placeholder-count="4">
+            <div style="padding: 16px; border-top: 1px solid #e0efeb; display: flex; flex-direction: column; gap: 8px">
+              <div style="font-weight: 700">{{ r.key }}</div>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: #566761">
+                <span>報修單數 <b style="color: #263330">{{ r.count }}</b></span><span>結案率 <b style="color: #263330">{{ r.rate }}</b></span><span>平均接單時數 <b style="color: #263330">{{ r.avg }}</b></span><span>逾時未接單 <b style="color: #b23a3a">{{ r.late }}</b></span>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        </sc-if>
+        <sc-if value="{{ noRows }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 48px 24px; text-align: center; color: #566761; font-size: 14px">這段期間沒有符合條件的報修單。</div>
+        </sc-if>
+      </section>
+      </sc-if>
+
+      <sc-if value="{{ noAccess }}" hint-placeholder-val="{{ false }}">
+        <div role="alert" style="background: #ffffff; border: 1px solid #e0efeb; border-radius: 12px; box-shadow: 0 1px 2px rgba(13, 62, 57, 0.04), 0 6px 20px rgba(13, 62, 57, 0.05); box-sizing: border-box; padding: 48px 24px; text-align: center"><h2 style="margin: 0 0 8px; font-size: 20px; color: #0d3e39">您的角色無法使用報表統計</h2><p style="margin: 0; color: #566761; font-size: 14px">請聯絡系統管理員調整權限。</p></div>
+      </sc-if>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"suffix":{"editor":null,"default":""},"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const _m = !!(this.props && this.props.suffix === 'Mobile');
+    const links = {
+      login: _m ? 'LoginMobile.dc.html' : 'Main.dc.html',
+      tickets: _m ? 'TicketsMobile.dc.html' : 'Tickets.dc.html',
+      maint: _m ? 'MaintenanceMobile.dc.html' : 'Maintenance.dc.html',
+      projects: _m ? 'ProjectsMobile.dc.html' : 'Projects.dc.html',
+      reports: _m ? 'ReportsMobile.dc.html' : 'Reports.dc.html'
+    };
+    const s = this.state || {};
+    const TODAY = '2026-10-30', MONTH1 = '2026-10-01';
+
+    // 身分：系統管理員、分析人員看全部；專案負責人只看自己負責的專案（專案必選）
+    const roleNow = s.role || '系統管理員';
+    const isPM = roleNow === '專案負責人';
+    const ledProjects = ['示範專案 A1', '示範專案 A2'];
+    const companies = [
+      { name: '示範公司 A', projects: ['示範專案 A1', '示範專案 A2'] },
+      { name: '示範公司 B', projects: ['示範專案 B1'] },
+      { name: '示範公司 C', projects: ['示範專案 C1', '示範專案 C2'] }
+    ];
+    const coOf = (p) => (companies.filter((c) => c.projects.indexOf(p) >= 0)[0] || {}).name;
+    const allProjects = isPM ? ledProjects : [].concat(...companies.map((c) => c.projects));
+    const companyList = isPM ? companies.filter((c) => c.name === '示範公司 A') : companies;
+
+    // 示範資料：固定亂數產生 / deterministic demo tickets [建立日期, 公司, 專案, 狀態, 接單分鐘（未受理為 -1）]
+    let seed = 7;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const data = [];
+    const pad = (n) => (n < 10 ? '0' : '') + n;
+    for (let i = 0; i < 160; i++) {
+      const dayOfYear = Math.floor(rnd() * 303); // 2026-01-01 ~ 2026-10-30
+      const d = new Date(Date.UTC(2026, 0, 1 + dayOfYear));
+      const date = d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
+      const p = [].concat(...companies.map((c) => c.projects))[Math.floor(rnd() * 5)];
+      const r = rnd();
+      const recent = date >= '2026-10-28';
+      const status = recent ? (r < 0.4 ? '待受理' : '處理中') : (r < 0.72 ? '已結案' : r < 0.9 ? '處理中' : '待受理');
+      const wait = status === '待受理' ? -1 : Math.round(rnd() * rnd() * 40);
+      data.push([date, coOf(p), p, status, wait]);
+    }
+
+    // 已套用的條件 / applied filters
+    const defApplied = { company: '', project: isPM ? '示範專案 A1' : '', start: MONTH1, end: TODAY, group: 'company' };
+    const ap = s.applied || defApplied;
+    const f = { company: s.fCompany !== undefined ? s.fCompany : defApplied.company, project: s.fProject !== undefined ? s.fProject : defApplied.project,
+      start: s.fStart !== undefined ? s.fStart : MONTH1, end: s.fEnd !== undefined ? s.fEnd : TODAY, group: s.fGroup || 'company' };
+
+    const validate = (c) => {
+      const errs = [];
+      if (isPM && !c.project) errs.push('請選擇專案。');
+      if (!c.start || !c.end) errs.push('請選擇開始與結束日期。');
+      else {
+        if (c.start > c.end) errs.push('開始日期不可晚於結束日期。');
+        else {
+          const a = new Date(c.start + 'T00:00:00Z'), b = new Date(c.end + 'T00:00:00Z');
+          const lim = new Date(a); lim.setUTCFullYear(lim.getUTCFullYear() + 1); lim.setUTCDate(lim.getUTCDate() - 1);
+          if (b > lim) errs.push('查詢期間最長 1 年。');
+        }
+      }
+      if (c.company && c.project && coOf(c.project) !== c.company) errs.push('所選專案不屬於所選公司。');
+      return errs;
+    };
+    const errors = (s.errs || []).map((text) => ({ text }));
+
+    // 統計 / metrics
+    const inScope = (r) => (!isPM || ledProjects.indexOf(r[2]) >= 0) && r[0] >= ap.start && r[0] <= ap.end && (!ap.company || r[1] === ap.company) && (!ap.project || r[2] === ap.project);
+    const picked = data.filter(inScope);
+    const calc = (list) => {
+      const n = list.length;
+      const closed = list.filter((r) => r[3] === '已結案').length;
+      const acc = list.filter((r) => r[4] >= 0);
+      const late = list.filter((r) => r[4] > 15 || r[4] < 0).length; // 受理超過 15 分鐘，或仍未受理
+      const avg = acc.length ? acc.reduce((a, r) => a + r[4], 0) / acc.length / 60 : null;
+      return { count: String(n), rate: n ? (closed / n * 100).toFixed(1) + '%' : '—', avg: avg === null ? '—' : avg.toFixed(2), late: String(late) };
+    };
+    const keyOf = { company: (r) => r[1], project: (r) => r[2], month: (r) => r[0].slice(0, 7) }[ap.group];
+    const keys = Array.from(new Set(picked.map(keyOf))).sort();
+    const rows = keys.map((k) => Object.assign({ key: k }, calc(picked.filter((r) => keyOf(r) === k))));
+    const tot = calc(picked);
+
+    const on = 'min-height: 40px; padding: 0 16px; border: 1px solid #176d68; border-radius: 6px; background: #e0efeb; color: #12554f; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer';
+    const off = 'min-height: 40px; padding: 0 16px; border: 1px solid #7b918a; border-radius: 6px; background: #ffffff; color: #263330; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer';
+    const groupLabel = { company: '依公司', project: '依專案', month: '依月份' };
+    const groupCol = { company: '公司', project: '專案', month: '月份' };
+
+    const hasAccess = roleNow !== '一般人員';
+    const menuByRole = { '專案負責人': ['tickets', 'maintenance', 'projects', 'reports'], '分析人員': ['reports'], '系統管理員': ['tickets', 'maintenance', 'projects', 'reports'] };
+    const navDefs = {
+      tickets: { label: '報修單', icon: 'M7 4h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M9 4h6v3H9z M9 12h6M9 16h4' },
+      maintenance: { label: '維護管理', icon: 'M4 7h10M18 7h2M4 17h2M10 17h10 M16 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z M8 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4z' },
+      projects: { label: '專案管理', icon: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' },
+      reports: { label: '報表統計', icon: 'M5 20V11M12 20V4M19 20v-7' }
+    };
+    const navItems = menuByRole[roleNow].map((k) => ({
+      label: navDefs[k].label, icon: navDefs[k].icon,
+      href: k === 'tickets' ? links.tickets : k === 'maintenance' ? links.maint : k === 'projects' ? links.projects : links.reports,
+      current: k === 'reports' ? 'page' : 'false',
+      style: k === 'reports' ? 'background:#e0efeb;color:#12554f;font-weight:700;' : 'color:#566761;font-weight:500;',
+      hasBadge: false
+    }));
+    const demoRoles = ['系統管理員', '分析人員', '專案負責人'].map((n) => ({ label: n, on: n === roleNow, style: n === roleNow ? on : off,
+      pick: () => this.setState({ role: n, applied: undefined, errs: [], fCompany: undefined, fProject: undefined, fStart: undefined, fEnd: undefined, fGroup: undefined }) }));
+
+    const setF = (k) => (e) => this.setState({ [k]: (e && e.target && e.target.value) || '' });
+    const projShown = f.company && !isPM ? allProjects.filter((p) => coOf(p) === f.company) : allProjects;
+    const companyOpts = [{ v: '', label: isPM ? '全部（我負責的公司）' : '全部公司' }].concat(companyList.map((c) => ({ v: c.name, label: c.name }))).map((o) => ({ ...o, sel: o.v === f.company }));
+    const projectOpts = [{ v: '', label: isPM ? '請選擇專案' : '全部專案' }].concat(allProjects.map((p) => ({ v: p, label: p }))).map((o) => ({ ...o, sel: o.v === f.project }));
+
+    return {
+      links, navItems, demoRoles, roleLabel: roleNow, menuOpen: !!s.menuOpen, toggleMenu: () => this.setState({ menuOpen: !s.menuOpen }),
+      scopeNote: isPM ? '僅統計您負責的專案；查詢時需先選擇專案。' : roleNow === '分析人員' ? '可查看所有公司與專案的彙總統計。' : '可查看所有公司與專案的彙總統計。',
+      companyOpts, projectOpts, fCompany: f.company, fProject: f.project, fStart: f.start, fEnd: f.end,
+      pjTag: isPM ? '必填' : '選填', pjTagStyle: 'margin-left: 8px; font-size: 12px; font-weight: 500; color: ' + (isPM ? '#b23a3a' : '#566761'),
+      onCompany: setF('fCompany'), onProject: setF('fProject'), onStart: setF('fStart'), onEnd: setF('fEnd'),
+      groupOpts: ['company', 'project', 'month'].map((g) => ({ label: groupLabel[g], on: g === f.group, style: g === f.group ? on : off, pick: () => this.setState({ fGroup: g }) })),
+      run: () => {
+        const errs = validate(f);
+        if (errs.length) this.setState({ errs });
+        else this.setState({ errs: [], applied: { company: f.company, project: f.project, start: f.start, end: f.end, group: f.group } });
+      },
+      errors, hasErr: errors.length > 0,
+      showResult: hasAccess, noAccess: !hasAccess,
+      rows, tot, hasRows: rows.length > 0, noRows: rows.length === 0,
+      groupTitle: groupLabel[ap.group] + '統計', groupCol: groupCol[ap.group],
+      rangeText: ap.start + ' ～ ' + ap.end + (ap.company ? '・' + ap.company : '') + (ap.project ? '・' + ap.project : '')
+    };
+  }
+}
+</script>
+</body>
+</html>

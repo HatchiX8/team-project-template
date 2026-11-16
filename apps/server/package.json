@@ -2,42 +2,51 @@
   "name": "@replace-me-team-project/server",
   "version": "0.0.0",
   "private": true,
+  "engines": {
+    "node": "24.22.3"
+  },
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc -p tsconfig.json && tsc-alias -p tsconfig.json",
+    "openapi:generate": "tsx src/scripts/generate-openapi.ts",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "lint:fix": "npm run lint -- --fix"
+    "lint:fix": "npm run lint -- --fix",
+    "postinstall": "prisma generate || exit 0"
   },
   "dependencies": {
+    "@prisma/adapter-mariadb": "7.10.0",
+    "@prisma/client": "7.10.0",
+    "@prisma/driver-adapter-utils": "7.10.0",
     "bcrypt": "^6.0.0",
-    "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dayjs": "^1.11.23",
     "dotenv": "^18.0.5",
     "exceljs": "^4.4.0",
     "express": "5.2.1",
     "jsonwebtoken": "^9.0.3",
+    "mariadb": "3.4.5",
     "multer": "^2.4.0",
     "node-cron": "^4.6.0",
     "p-queue": "^9.3.3",
     "redis": "^6.3.0",
     "winston": "^3.19.0",
-    "winston-daily-rotate-file": "^5.0.0"
+    "winston-daily-rotate-file": "^5.0.0",
+    "zod": "4.6.5"
   },
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",
-    "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",
     "@types/express": "5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/multer": "^2.3.0",
-    "@types/node": "20.19.43",
+    "@types/node": "24.19.2",
     "prettier": "^3.9.9",
-    "tsx": "4.23.15",
+    "prisma": "7.10.0",
     "tsc-alias": "^1.9.7",
+    "tsx": "4.23.15",
     "typescript": "^6.0.3"
   }
 }

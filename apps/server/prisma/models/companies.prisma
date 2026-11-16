@@ -1,0 +1,39 @@
+/// 公司狀態：待啟用／停用／啟用
+enum CompanyStatus {
+  pending
+  disabled
+  active
+}
+
+/// 公司基本資料
+model Company {
+  /// 公司唯一識別碼
+  id          String        @id @db.Char(36)
+  /// 公司名稱
+  name        String        @unique @db.VarChar(100)
+  /// 公司顯示名稱；可重複，供前端與人員姓名組合顯示
+  displayName String        @map("display_name") @db.VarChar(20)
+  /// 公司代碼（非綁定憑證）
+  code        String        @unique @db.VarChar(50)
+  /// 最後成功發出的專案流水號；既有公司部署前必須完成歷史盤點
+  lastProjectSequence BigInt @default(0) @map("last_project_sequence")
+  /// 公司綁定憑證；user 輸入後綁定該公司
+  bindingKey  String?       @unique @map("binding_key") @db.VarChar(50)
+  /// 公司狀態；建立時預設待啟用
+  status      CompanyStatus @default(pending)
+  /// 建立者識別
+  createId    String        @map("create_id") @db.Char(36)
+  /// 建立時間
+  createTime  DateTime      @default(now()) @map("create_time")
+  /// 最後更新者識別
+  updateId    String?       @map("update_id") @db.Char(36)
+  /// 最後更新時間
+  updateTime  DateTime?     @map("update_time")
+
+  /// 所屬使用者
+  users    User[]
+  /// 所屬專案
+  projects Project[]
+
+  @@map("companies")
+}

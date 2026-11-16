@@ -16,7 +16,7 @@
 
 ```text
 modules/
-├─ index.ts                 # 轉 export 各模組 route，供 app.ts 引用
+├─ index.ts                 # 轉 export 各模組 route 與授權 middleware，供 app.ts 引用
 ├─ README.md                # 本規則
 └─ module-template/         # 範例模組（可複製後改名使用）
    ├─ templat.route.ts
@@ -36,7 +36,7 @@ modules/
 
 | 檔案 | 職責 | 限制 |
 |---|---|---|
-| `*.route.ts` | 定義 URL、HTTP method，並對應至 controller | 不處理參數檢查、商業邏輯、資料存取 |
+| `*.route.ts` | 定義 URL、HTTP method、可使用的角色，並對應至 controller | 不處理參數檢查、商業邏輯、資料存取 |
 | `*.controller.ts` | 參數與型別檢查，呼叫 service，回傳 HTTP 回應 | 不實作商業規則，不直接呼叫 repository |
 | `*.service.ts` | 商業邏輯；需存取資料時呼叫 repository | 不使用 Express `req` / `res` |
 | `*.repository.ts` | 資料存取（DB / SQL） | 不實作商業判斷，不處理 HTTP |
@@ -61,7 +61,45 @@ import { templateRoutes } from "./modules/index.js";
 app.use("/api/templates", templateRoutes);
 ```
 
-新增模組時：於 `index.ts` 增加 export，並於 `app.ts` 掛載對應路徑。
+新增模組時：於 `index.ts` 增加 export，並於 `app.ts` 掛載對應路徑；業務 API 另須依「權限檢查」掛載 middleware。
+
+---
+
+## 權限檢查
+
+業務 API 依序做三層檢查，每一層擋不同的問題：
+
+| 順序 | 檢查內容 | 位置 | 不通過時 |
+|---|---|---|---|
+| 1 | 短期票是否有效、帳號是否可登入 | `app.ts` 掛 `requireAuth` | 401 `UNAUTHORIZED`，或 403 帳號狀態錯誤碼 |
+| 2 | 這個角色能不能用這支 API | `*.route.ts` 掛 `requireRole` | 403 `FORBIDDEN` |
+| 3 | 這個人能不能操作這筆資料 | `*.service.ts` | 依該模組的 API Contract |
+
+下列路徑與角色僅為示意，實際內容依各模組文件：
+
+```ts
+// app.ts
+import { requireAuth, xxxRoutes } from "@/modules/index.js";
+
+app.use("/api/xxx", requireAuth, xxxRoutes);
+
+// xxx.route.ts
+import { requireRole } from "@/middlewares/require-role.js";
+
+routes.get("/", requireRole("admin", "manager"), controller.list);
+
+// xxx.controller.ts：service 不使用 Express，由 controller 取出操作者後傳入
+// response.locals.auth 的型別已在 src/types/express.d.ts 宣告，不需轉型
+const { userId, roleId } = response.locals.auth;
+const result = await service.list({ userId, roleId });
+```
+
+- 業務 API 必須掛 `requireAuth`。`/api/auth` 不掛，因為登入、綁定、換票與登出都在沒有有效短期票時使用；流程見 [lineAuth 流程：受保護 API 與 middleware][lineauth-middleware]。
+- `requireRole` 必須掛在 `requireAuth` 之後；順序錯誤時回 500，不會放行。
+- `requireRole` 是共用 middleware，`*.route.ts` 必須從 `@/middlewares/require-role.js` 引入，不從其他模組或 `modules/index.ts` 引入。
+- 可使用的角色依該模組的 `permissions.md`；角色 ID 見 [`roles` schema][roles-schema]，新增角色時須同步 `src/types/index.ts` 的 `RoleId`。
+- `requireRole` 只判斷角色。需要限制資料範圍時，例如專案負責人只能看自己負責的專案，必須另在 service 判斷。
+- 操作者身分必須取自 `response.locals.auth`，禁止從 `params`、`query` 或 `body` 讀取；角色以資料庫當下的值為準。
 
 ---
 
@@ -102,7 +140,7 @@ response.status(200).json({ data: result });
 1. 複製 `module-template`，調整資料夾與檔名
 2. 實作 route / controller / service / repository / types
 3. 於 `modules/index.ts` 轉 export
-4. 於 `app.ts` 掛載 API 路徑
+4. 於 `app.ts` 掛載 API 路徑；業務 API 依「權限檢查」掛載 `requireAuth` 與 `requireRole`
 
 ---
 
@@ -112,7 +150,12 @@ response.status(200).json({ data: result });
 - [ ] route 使用 `export default routes`
 - [ ] `modules/index.ts` 僅轉 export，未掛載路徑
 - [ ] 路徑掛載於 `app.ts`
+- [ ] 業務 API 已掛 `requireAuth`；限定角色的路由已掛 `requireRole`
+- [ ] 需要限制資料範圍的操作已在 service 判斷
 - [ ] controller 不直接存取資料庫
 - [ ] service 不使用 `req` / `res`
 - [ ] repository 不含商業邏輯
 - [ ] 型別集中於 types
+
+[lineauth-middleware]: ../../../../docs/modules/lineAuth/flows.md#受保護-api-與-middleware
+[roles-schema]: ../../../../docs/schemas/roles.md

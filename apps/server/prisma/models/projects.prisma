@@ -1,0 +1,51 @@
+/// 專案啟用狀態：停用／啟用
+enum ProjectStatus {
+  disabled
+  active
+}
+
+/// 公司專案
+model Project {
+  /// 專案唯一識別碼
+  id            String        @id @db.Char(36)
+  /// 專案名稱（不強制唯一）
+  name          String        @db.VarChar(100)
+  /// 專案代碼；全系統唯一
+  code          String        @unique @db.VarChar(50)
+  /// 所屬公司
+  companyId     String        @map("company_id") @db.Char(36)
+  /// 專案負責人；業務上須為 role_id = manager（見模組 data-rules）
+  managerUserId String        @map("manager_user_id") @db.Char(36)
+  /// 專案啟用狀態；僅 active 可新建回報
+  status        ProjectStatus @default(active)
+  /// 專案描述
+  description   String?       @db.Text
+  /// 專案開始日期
+  startDate     DateTime      @map("start_date") @db.Date
+  /// 專案結束日期
+  endDate       DateTime?     @map("end_date") @db.Date
+  /// 建立者識別
+  createId      String        @map("create_id") @db.Char(36)
+  /// 建立時間
+  createTime    DateTime      @default(now()) @map("create_time")
+  /// 最後更新者識別
+  updateId      String?       @map("update_id") @db.Char(36)
+  /// 最後更新時間
+  updateTime    DateTime?     @map("update_time")
+
+  /// 關聯公司
+  company Company @relation(fields: [companyId], references: [id])
+  /// 關聯負責人
+  manager User    @relation("ProjectManager", fields: [managerUserId], references: [id])
+
+  /// 專案成員
+  members    ProjectMember[]
+  /// 專案設備
+  equipments ProjectEquipment[]
+  /// 專案回報單
+  reports    ProjectReport[]
+
+  @@index([companyId])
+  @@index([managerUserId])
+  @@map("projects")
+}

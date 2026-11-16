@@ -1,0 +1,31 @@
+/// 回報單附件
+model ReportAttachment {
+  /// 附件列唯一識別碼
+  id           Int       @id @default(autoincrement())
+  /// 所屬回報單
+  reportId     String    @map("report_id") @db.Char(36)
+  /// 上傳時的原始檔名
+  originalName String    @map("original_name") @db.VarChar(255)
+  /// 儲存用檔名
+  storedName   String    @map("stored_name") @db.VarChar(255)
+  /// 存放路徑
+  path         String    @db.VarChar(500)
+  /// MIME 類型
+  mimeType     String    @map("mime_type") @db.VarChar(100)
+  /// 檔案大小（位元組）
+  sizeBytes    BigInt    @map("size_bytes")
+  /// 建立者識別
+  createId     String    @map("create_id") @db.Char(36)
+  /// 建立時間
+  createTime   DateTime  @default(now()) @map("create_time")
+  /// 最後更新者識別
+  updateId     String?   @map("update_id") @db.Char(36)
+  /// 最後更新時間
+  updateTime   DateTime? @map("update_time")
+
+  /// 關聯回報單
+  report ProjectReport @relation(fields: [reportId], references: [id])
+
+  @@index([reportId])
+  @@map("report_attachments")
+}

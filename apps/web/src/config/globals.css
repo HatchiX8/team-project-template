@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@theme static {
+  /* 與既有斷點同用 rem；16px 基準下為 440px。 */
+  --breakpoint-xs: 27.5rem;
+
+  /* 品牌青綠色階：淺至深。 */
+  --color-primary-50: #eff7f5;
+  --color-primary-100: #e0efeb;
+  --color-primary-200: #c4e2dc;
+  --color-primary-300: #9ccdc7;
+  --color-primary-400: #73b4ab;
+  --color-primary-500: #43988f;
+  --color-primary-600: #287d74;
+  --color-primary-700: #176d68;
+  --color-primary-800: #12554f;
+  --color-primary-900: #0d3e39;
+
+  /* 核心色與互動色。 */
+  --color-primary: var(--color-primary-700);
+  --color-primary-hover: var(--color-primary-800);
+  --color-primary-pressed: var(--color-primary-900);
+  --color-mint: var(--color-primary-300);
+  --color-ivory: #f5f2eb;
+  --color-ink: #263330;
+
+  /* 中性色與介面用途。 */
+  --color-surface: #ffffff;
+  --color-page: #fbfaf6;
+  --color-ice: #edf6f7;
+  --color-input-border: #7b918a;
+  --color-text-primary: var(--color-ink);
+  --color-text-secondary: #566761;
+
+  /* 共用元件狀態：沿用既有色階與中性色。 */
+  --color-focus-ring: var(--color-primary);
+  --color-disabled-bg: var(--color-primary-100);
+  --color-disabled-text: var(--color-text-secondary);
+  --color-disabled-border: var(--color-primary-200);
+  --color-border: var(--color-primary-200);
+  --color-divider: var(--color-primary-100);
+  --color-subtle: var(--color-primary-50);
+  --color-subtle-hover: var(--color-primary-100);
+  --color-subtle-pressed: var(--color-primary-200);
+  --color-subtle-text: var(--color-primary-800);
+  --color-row-hover: var(--color-primary-50);
+  --color-selected: var(--color-primary-100);
+  --color-selected-text: var(--color-primary-800);
+  --color-overlay: color-mix(in srgb, var(--color-ink) 45%, transparent);
+
+  /* 狀態色：文字與淺底成對使用。 */
+  --color-success: #276f57;
+  --color-success-bg: #e0eee6;
+  --color-warning: #8a5a16;
+  --color-warning-bg: #fff3db;
+  --color-danger: #b23a3a;
+  --color-danger-hover: color-mix(in srgb, var(--color-danger) 85%, black);
+  --color-danger-pressed: color-mix(in srgb, var(--color-danger) 70%, black);
+  --color-danger-bg: #fcecec;
+  --color-info: #406e86;
+  --color-info-bg: var(--color-ice);
+}
+
+/* 手機條件包含 440px；max-xs 僅小於 xs，不能取代此條件。 */
+@custom-variant mobile (@media (max-width: 440px));
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #111827;
+    color: #f9fafb;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+  }
+
+  main {
+    display: grid;
+    min-height: 100vh;
+    place-items: center;
+    padding: 2rem;
+  }
+
+  section {
+    width: min(100%, 42rem);
+  }
+
+  .eyebrow {
+    color: #a5b4fc;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+  }
+
+  h1 {
+    margin-block: 0.5rem 1rem;
+    font-size: clamp(2rem, 8vw, 4rem);
+  }
+
+  p {
+    line-height: 1.6;
+  }
+}

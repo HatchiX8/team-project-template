@@ -1,0 +1,69 @@
+# 僅供本機開發。執行前在目前 PowerShell 設定 MYSQL_ROOT_PASSWORD、MYSQL_PASSWORD。
+# 本機 MySQL 為 127.0.0.1:9997；Redis 為 127.0.0.1:9996。
+# Server DATABASE_URL 使用帳號 official_customer_service 與相同的 MYSQL_PASSWORD。
+# 密碼若含 URL 特殊字元，組成 DATABASE_URL 時必須進行 percent-encoding。
+# 啟動：docker compose -f docker-compose.dev.yml up -d --wait
+# 停止：docker compose -f docker-compose.dev.yml down（保留資料；勿加 --volumes）
+# MySQL 帳密與初始資料庫只在空 volume 首次初始化時生效。
+# 選用通道：在同一終端設定 NGROK_AUTHTOKEN；NGROK_URL 可覆寫為自己的固定網域。
+# 確認 Web 9994 運作，並先停止同網域的獨立 ngrok 容器，再執行：
+# docker compose -f docker-compose.dev.yml --profile tunnel up -d --no-deps ngrok
+# 上述指令仍須提供既有 MYSQL_PASSWORD、MYSQL_ROOT_PASSWORD，供整份 Compose 解析。
+# Token 未設定時不影響 mysql/redis 設定解析，但 ngrok 無法通過認證。
+# 僅停止通道：docker compose -f docker-compose.dev.yml --profile tunnel stop ngrok
+# 勿將真實 Token 寫進本檔或提交 Git；避免公開含憑證的 compose config／inspect 輸出。
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Taipei
+      MYSQL_DATABASE: official_customer_service
+      MYSQL_USER: official_customer_service
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?請在目前 PowerShell 設定 MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?請在目前 PowerShell 設定 MYSQL_ROOT_PASSWORD}
+    command: ["--default-time-zone=+08:00"]
+    ports:
+      - "127.0.0.1:9997:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'MYSQL_PWD="$${MYSQL_PASSWORD}" mysql --protocol=TCP --host=127.0.0.1 --user="$${MYSQL_USER}" --database="$${MYSQL_DATABASE}" --execute="SELECT 1" --silent'
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  redis:
+    image: redis:8
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Taipei
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:9996:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  ngrok:
+    image: ngrok/ngrok:latest
+    profiles: ["tunnel"]
+    environment:
+      - NGROK_AUTHTOKEN
+    command:
+      - http
+      - host.docker.internal:9994
+      - --url
+      - ${NGROK_URL:-https://moonstone-tweezers-perky.ngrok-free.dev}
+
+volumes:
+  mysql_data:
+  redis_data:

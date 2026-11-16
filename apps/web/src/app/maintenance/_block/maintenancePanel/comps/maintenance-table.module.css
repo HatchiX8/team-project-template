@@ -1,0 +1,26 @@
+/* 在維護頁面套用 reports 原型的表格外觀，共用 Table 繼續負責渲染。 */
+.tableRegion > div {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.tableRegion th {
+  height: 2.75rem;
+  padding: 0 1.25rem;
+  border-block: 1px solid var(--color-divider);
+  background: var(--color-subtle);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.tableRegion td {
+  height: 4.5rem;
+  padding: 0.75rem 1.25rem;
+  border-top: 0;
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.tableRegion tbody tr:hover {
+  background: var(--color-row-hover);
+}

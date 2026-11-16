@@ -20,6 +20,7 @@ Encoding: UTF-8
 | --- | --- |
 | 純文件文字、一般說明註解 | 檢查實際 diff；可免 typecheck／build |
 | 變數、函式、型別、檔案命名 | lint、typecheck；再依引用與行為影響補充既有測試及手動驗證 |
+| Tailwind class、variant 或樣式 | 執行 [Tailwind class 檢查]，包含實際安裝版本、canonical 寫法與樣式建置；涉及 JSX、邏輯或其他修改時合併對應驗證 |
 | 邏輯、API、資料模型、相依套件、建置設定 | 相關既有測試與可行的手動驗證，以及對應的 typecheck／build；涉及程式碼品質檢查時執行相關 lint |
 
 ### 純文字與註解的適用邊界
@@ -74,6 +75,8 @@ Encoding: UTF-8
 
 ### 資料流與架構
 
+- 涉及 Web 頁面區塊、Feature 或 Server 模組時，依共用開發流程載入的模組範本規則核對實際 diff。修正本次變更新增的違規，並在驗證結果記錄核對結果與範圍內發現的既有差異。
+
 - 資料來源、更新順序、狀態管理與對外 Contract 的變更，是否符合本次任務及已核准正式依據；未授權部分是否維持既有行為。
 - 是否繞過既有流程或引入隱式共享狀態。
 - 是否保持責任邊界，且未引入違反專案分層規則的依賴或繞過規定的層級邊界。
@@ -93,3 +96,4 @@ Encoding: UTF-8
 - 保留文件類型要求的結構；僅修改文字或連結時，依本文件的純文字最低驗證處理，不宣稱已驗證程式或執行環境。
 
 [文件撰寫與整理準則]: ../documenter/writing-guidelines.md
+[Tailwind class 檢查]: ./skills/framework/tailwind-css/SKILL.md#修改後的-class-檢查
