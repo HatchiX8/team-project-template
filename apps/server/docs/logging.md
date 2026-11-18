@@ -2,7 +2,7 @@
 
 > 說明後端應用程式寫入檔案的 Log：路徑、等級、必要欄位、保留與禁止內容。
 >
-> **文件狀態：草稿。** 待工程師核准後始為正式實作依據。跨 App 的 Log 原則以已核准的[共用規範][共用規範]為準；本文件補充後端落地細節。
+> **文件狀態：草稿。** 2026-11-18 依本聊天已確認的清洗決策修訂，待工程師核准。本文描述清洗後目標；程式、設定與資料庫尚未依本文變更。
 
 ## 用途與常用做法
 
@@ -17,7 +17,7 @@
 
 以下內容不在本文件定義：
 
-- 資料庫內的登入／API 請求稽核表：見 [accessRecords 模組][accessRecords] 與對應 schema。
+- 本輪移除 DB 稽核表與查詢；本文件只保留執行期檔案 Log 原則。
 - `apps/web` 前端 Log（若有，另訂）。
 
 ## 長期原則
@@ -40,7 +40,7 @@
 | 正式環境 | 只記錄 `info` 以上（含 `info`、`warn`、`error`） |
 | 非正式環境 | 預設可輸出 `debug`；最低等級由 `LOG_LEVEL` 控制（見[環境設定][環境設定]） |
 | 保留時間 | 30 天（共用規範） |
-| 過期檔案清理 | 可由 dataCleanup／維運程序執行，與 DB 稽核表清理分開 |
+| 過期檔案清理 | 新專案另行接入維運程序；本輪不保留預設清理排程 |
 | 輪替 | 依日切檔；日期邊界為 `Asia/Taipei`；不另做依檔案大小切檔 |
 
 | 等級（由低到高） | 用途 |
@@ -78,12 +78,12 @@
 
 以下資料禁止寫入執行期 Log（與共用規範一致）：
 
-- LINE Channel Secret 與 Access Token
+- 第三方服務密鑰與 Access Token
 - JWT
-- 公司綁定憑證（`binding_key`）與內部代碼
-- 客戶填寫的問題描述全文
+- 其他驗證憑證與秘密設定
+- 敏感使用者及業務資料全文
 
-其他敏感欄位（密碼等）同樣禁止；完整清單可隨 bindingCredentials／infoSecurity 再擴充。
+其他敏感欄位（密碼等）同樣禁止；新專案若新增敏感欄位，須同步維護遮蔽規則。
 
 ### 高頻路徑
 
@@ -97,23 +97,11 @@
 
 ### 與資料庫稽核的分工
 
-| 類型 | 存放 | 規範位置 |
-| --- | --- | --- |
-| 執行期診斷／追蹤 | `apps/server/logs` 檔案 | 本文件 |
-| 登入成功／失敗 | `login_records` | schema＋[accessRecords data-rules][accessRecords-data-rules] |
-| API 超限聚合 | `api_request_records` | 同上 |
+本輪移除登入及 API 頻率稽核表與查詢；保留本文件的執行期檔案 Log 原則，不重建 DB 稽核或新增 Log 實作。背景追蹤欄位的既有未決事項仍依共用規範處理。
 
 ## 關聯文件
 
-- [共用規範][共用規範]：跨 App 的 Log 原則（已核准）。
-- [環境設定][環境設定]：`LOG_DIR`、`LOG_LEVEL`、時區。
-- [accessRecords 模組][accessRecords]：登入／API 超限等 DB 稽核。
-- [`login_records` schema][login_records-schema]：登入紀錄表結構。
-- [`api_request_records` schema][api_request_records-schema]：API 超限聚合表結構。
+[共用規範]、[環境設定]。
 
 [共用規範]: ../../../docs/project/conventions.md
 [環境設定]: ../../../docs/project/environments.md
-[accessRecords]: ../../../docs/modules/accessRecords/overview.md
-[accessRecords-data-rules]: ../../../docs/modules/accessRecords/data-rules.md
-[login_records-schema]: ../../../docs/schemas/login_records.md
-[api_request_records-schema]: ../../../docs/schemas/api_request_records.md

@@ -2,7 +2,7 @@
 
 > 說明何時必須使用資料庫交易、交易邊界、失敗處理，以及併發與一致性的基本要求。
 >
-> **文件狀態：草稿。** 待工程師核准後始為正式實作依據。適用透過 Prisma 存取 MySQL 的寫入與多步驟資料變更。
+> **文件狀態：草稿。** 2026-11-18 依本聊天已確認的清洗決策修訂，待工程師核准。本文描述清洗後目標；程式、設定與資料庫尚未依本文變更。
 
 ## 用途與常用做法
 
@@ -65,7 +65,7 @@
 
 背景工作的排程級重試見 [背景工作規範]；工作內多步驟 DB 寫入仍須遵守本文件的交易邊界與「禁止交易引擎層自動重試」。
 
-清理、統計等跨模組讀寫對一致性的額外要求，見各模組文件與 [`dataCleanup`]／[`dataAnalytics`]；本文件不重定義其業務規則。
+本輪人員更新與最後啟用 admin 的並行保護，依人員模組資料規則；本文件不新增業務規則。
 
 ## 關聯文件
 
@@ -88,5 +88,3 @@
 [API 契約]: ../../../docs/api-contracts/README.md
 [ADR-0001：採用 Prisma 與 MySQL]: ../../../docs/decisions/ADR-0001-prisma-mysql.md
 [模組文件說明]: ../../../docs/modules/README.md
-[`dataCleanup`]: ../../../docs/modules/dataCleanup/overview.md
-[`dataAnalytics`]: ../../../docs/modules/dataAnalytics/overview.md

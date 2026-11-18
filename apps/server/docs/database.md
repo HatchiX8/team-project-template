@@ -2,11 +2,11 @@
 
 > 說明資料庫連線、Prisma 檔案位置、命名與所有資料表共用的基礎欄位。
 >
-> **文件狀態：已核准。** 2026-11-05 依工程師決策新增 `companies.binding_key` 的欄位定序例外，同日工程師重新核准。先前版本：連線 URL 放置位置已對齊 Prisma 7.10 實作。決策背景見 [ADR-0001](../../../docs/decisions/ADR-0001-prisma-mysql.md)。
+> **文件狀態：草稿。** 2026-11-18 依本聊天已確認的清洗決策修訂，待工程師核准。本文描述清洗後目標；程式、設定與資料庫尚未依本文變更。
 
 ## 用途與常用做法
 
-新增或調整資料表時，先閱讀對應的 [資料表文件](../../../docs/schemas/README.md)，依本文件約定修改 model，再依 [Migration 規範](./migrations.md) 處理結構變更。套用、驗證與回退見 [Migration Runbook](../../../docs/runbooks/migration.md)。模組業務規則見各模組 `data-rules.md`。
+新增或調整資料表時，先閱讀對應的 [資料表文件]，依本文件約定修改 model，再依 [Migration 規範][Migration 定序與外鍵檢視要求] 處理結構變更。套用、驗證與回退見 [Migration Runbook]。模組業務規則見各模組 `data-rules.md`。
 
 Prisma 是本專案使用的 ORM；schema 是資料模型定義，model 對應個別資料表。
 
@@ -23,7 +23,7 @@ Prisma 是本專案使用的 ORM；schema 是資料模型定義，model 對應�
 | 項目 | 專案約定 |
 | --- | --- |
 | 資料庫 | MySQL 8.4 |
-| ORM | Prisma，作為 `apps/server` 唯一 ORM（[ADR-0001](../../../docs/decisions/ADR-0001-prisma-mysql.md)） |
+| ORM | Prisma，作為 `apps/server` 唯一 ORM（[ADR-0001]） |
 | 工具版本 | 對齊 Prisma 7.10（`prisma`／`@prisma/client`） |
 | Server Driver Adapter | `@prisma/adapter-mariadb`，固定 `7.10.0`；連接既有 MySQL，不變更資料庫引擎 |
 
@@ -71,8 +71,8 @@ datasource db {
 - Prisma CLI 的連線 URL 寫在 `apps/server/prisma.config.ts` 的 `datasource.url`，不要寫進 `schema.prisma`。Development 讀取 `MIGRATION_DATABASE_URL`，Test／Production 維持 `DATABASE_URL`。
 - [ADR-0001] 與本文件的連線設定修訂已由工程師核准；核准依工程師確認，不以程式現況代替。
 - `apps/server` 的 Development／Test／Production 三種 `.env.*.example` 必須包含 `DATABASE_URL`。
-- 變數說明同步寫入 [`docs/project/environments.md`](../../../docs/project/environments.md)。
-- Server 連線生命週期與 Development 連線池依下方「Server Prisma 連線層」；未另確認的連線參數沿用所用 Driver 的預設，不自行新增覆寫。隔離等級與交易選項細節另見 [交易規範](./transactions.md)，其中待確認事項仍不得當作正式決策。
+- 變數說明同步寫入 [`docs/project/environments.md`][環境設定]。
+- Server 連線生命週期與 Development 連線池依下方「Server Prisma 連線層」；未另確認的連線參數沿用所用 Driver 的預設，不自行新增覆寫。隔離等級與交易選項細節另見 [交易規範]，其中待確認事項仍不得當作正式決策。
 
 ```ts
 import { defineConfig, env } from "prisma/config";
@@ -102,7 +102,7 @@ export default defineConfig({
 });
 ```
 
-上述為目前 `prisma.config.ts` 的載入方式：共用載入器依系統 `NODE_ENV` 選取 `apps/server/.env.<環境>`，未設定時使用 `development`；系統已提供的變數不會被覆蓋。Development Prisma CLI 檢查兩個遷移專用變數，Test／Production CLI 只檢查 `DATABASE_URL`；Server 啟動檢查完整應用必填項目，不要求遷移專用變數，依 [環境設定][環境設定]。
+上述為沿用的 Prisma CLI 載入約定：共用載入器依系統 `NODE_ENV` 選取 `apps/server/.env.<環境>`，未設定時使用 `development`；系統已提供的變數不會被覆蓋。Development Prisma CLI 檢查兩個遷移專用變數，Test／Production CLI 只檢查 `DATABASE_URL`；Server 啟動檢查完整應用必填項目，不要求遷移專用變數，依 [環境設定][環境設定]。
 
 ### Server Prisma 連線層
 
@@ -112,7 +112,7 @@ export default defineConfig({
 
 1. Server 採 `@prisma/adapter-mariadb@7.10.0`，搭配既有 Prisma Client；MySQL 維持 `8.4`。
 2. 每個 Server 程序共用一組 Prisma Client、Adapter 與連線池，集中於 `apps/server/src/infrastructure/database`；各資料存取使用端共用該實例，不在每個請求重新建立或關閉。
-3. Server 連線資訊取自 `DATABASE_URL`，使用應用帳號。Development 的帳號與目標沿用下方「開發遷移與 shadow database」的配置，不改用 root、`MIGRATION_DATABASE_URL` 或 `SHADOW_DATABASE_URL`。
+3. Server 連線資訊取自 `DATABASE_URL`，使用應用帳號。Development 的帳號與目標依新專案環境設定，不改用 root、`MIGRATION_DATABASE_URL` 或 `SHADOW_DATABASE_URL`。
 
 #### Development 連線池
 
@@ -160,85 +160,20 @@ export default defineConfig({
 
 #### 純日期
 
-純日期沒有時刻與時區語意，不套用上述 DateTime 的台北時間轉換。目前對象是 [專案資料表] 的 `Project.startDate` 與 `Project.endDate`（`DateTime @db.Date`）。
+純日期沒有時刻與時區語意，不套用上述 DateTime 的台北時間轉換。本輪移除專案日期；以下保留為未來純日期欄位的通用約定，不表示精簡 Schema 仍有 Project。
 
 - 共用方法以 `YYYY-MM-DD` 表示純日期，並驗證日期確實存在。
 - 傳給 Prisma 時，以該日期的 UTC 午夜 `Date` 作為傳遞格式；這是配合 Prisma 型別的表示方式，不代表業務日期具有 UTC 時區。
 - 讀回時，使用該傳遞值的 UTC 年月日還原日期文字，不轉成台北時刻後再套用 DateTime 規則。
-- 純日期查詢條件使用相同共用方法；`endDate: null` 保留。API 對外格式仍由各 Contract 確認。
+- 純日期查詢條件使用相同共用方法；可空日期保留 null。API 對外格式仍由各 Contract 確認。
 
 例如純日期 `2026-10-27`，傳給 Prisma 的值為 `2026-10-27T00:00:00.000Z`，資料庫保存及還原後的日期均須為 `2026-10-27`。此例也是預期行為，不代表寫入路徑已驗證。
 
 ### 開發遷移與 shadow database
 
-依 [Prisma shadow database 說明]，`migrate dev` 使用第二個暫存資料庫重播 Migration 與檢查結構差異。2026-10-22 工程師確認本案採預先建立的專用 shadow database，遷移帳號權限限制在目標開發庫與專用 shadow 庫所需的操作範圍。
+清洗後只保留精簡 Schema，移除舊 Migration／業務 seed；不指定舊售服庫名、帳號或歷史 15 個外鍵。新專案採獨立應用庫、shadow 庫與遷移帳號，Server 不使用 root／遷移帳號。詳見 [Migration Runbook]。
 
-專用 shadow database 會被 Prisma 重設，不得與開發、測試或正式業務資料庫共用。Development 的 config 已接上 `shadowDatabaseUrl`；程式接線不代表已建庫或授權。`migrate deploy` 不需要 shadow database。
-
-以下為 2026-10-22 工程師確認的 **Development 配置**；名稱與帳號為已確認值，不含真實密碼。一般 Server 連線不因遷移需求改用 root 或遷移帳號。
-
-| 用途 | 資料庫名稱 | 帳號 | 連線變數 |
-| --- | --- | --- | --- |
-| Server 應用連線 | `official_customer_service` | `official_customer_service` | `DATABASE_URL` |
-| 開發遷移目標 | `official_customer_service` | `ocs_migrator` | `MIGRATION_DATABASE_URL` |
-| 專用 shadow database | `official_customer_service_shadow` | `ocs_migrator` | `SHADOW_DATABASE_URL` |
-
-- 本機連線端點為 `127.0.0.1:9997`。
-- `ocs_migrator` 的權限僅限上述開發庫與專用 shadow 庫；具體清單與帳號限制見下節。
-- 三個連線變數保存在工程師本機的 `apps/server/.env.development`，不得提交真實值。變數用途與必填範圍見 [環境設定]。
-- Development 的 Prisma CLI 由 `apps/server/prisma.config.ts` 將 `datasource.url` 接到 `MIGRATION_DATABASE_URL`、`datasource.shadowDatabaseUrl` 接到 `SHADOW_DATABASE_URL`；Server 仍使用 `DATABASE_URL`。Test／Production 不因本決策新增這兩個變數的必填要求。
-
-config 與環境範例已完成接線。每位工程師仍須在自己的開發環境完成建庫、帳號、授權與連線核對；建置 SQL、核對步驟及本機 B 任務的歷史結果見 [開發遷移帳號建置]。單一本機的成功紀錄不代表其他環境已建置。
-
-### 開發遷移帳號的權限與憑證
-
-工程師已確認：`ocs_migrator` 應在 `official_customer_service` 與 `official_customer_service_shadow` 兩個庫均授予以下權限；不表示實機已完成授權。
-
-| 權限 | 用途與依據 |
-| --- | --- |
-| `CREATE`、`ALTER`、`DROP`、`INDEX`、`REFERENCES` | 表、索引與外鍵的結構變更及 shadow 重播；對齊 [Prisma shadow database 說明] 的 MySQL 結構權限 |
-| `SELECT`、`INSERT`、`UPDATE`、`DELETE` | 本案選定的遷移紀錄與 Migration 資料搬移權限；不表示每支 Migration 都會使用全部權限 |
-
-- 不授予 `ALL PRIVILEGES`、`ON *.*` 全域權限、其他庫的權限、角色或 `GRANT OPTION`。若帳號已存在，先核對既有授權，不直接疊加本清單。
-- 資料庫層級的 `DROP` 亦可刪除該資料庫；此帳號只供開發遷移，Server 不使用此帳號。權限層級見 [MySQL GRANT 說明]。
-- 帳號 Host 限制為 MySQL 實際看見的單一來源 IP，不使用 `%`。須由與 Prisma 相同的 Windows 連線路徑確認；Docker 轉送後的來源不直接假設為 `127.0.0.1` 或 `localhost`。Docker 網路變動導致來源改變時，重新核對後調整帳號 Host，不直接放寬範圍。帳號比對見 [MySQL 帳號 Host 說明]。
-- 使用 `CREATE USER ... IDENTIFIED BY RANDOM PASSWORD` 由 MySQL 產生密碼，結果由工程師在本機接收並保存，不貼至聊天、文件或 Git。密碼經 URL 編碼後填入本機兩個遷移 URL；`DATABASE_URL` 保留原應用帳號。語法見 [MySQL CREATE USER 說明]。
-- 建庫與授權由管理員執行，遷移帳號不取得管理員權限。資料庫名稱含 `_`，授權前須依實際 `partial_revokes` 值確認字面比對方式，避免授權到其他庫；SQL 範例與前置核對統一見 [開發遷移帳號建置]。
-
-### 資料表字元集與定序
-
-2026-10-22 工程師確認：本案資料表統一使用字元集 `utf8mb4`、定序 `utf8mb4_0900_ai_ci`，適用於初始及後續 Migration。
-
-- 建立資料表的 SQL 必須明確維持 `DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci`；不得只依資料庫預設值判斷資料表的定序。
-- 後續 Migration 必須核對新增表及涉及文字欄位的定序設定，維持上述約定；工具產生的 SQL 若使用其他定序，須在套用前依 [Migration 定序與外鍵檢視要求] 處理，不直接接受工具預設。
-- 套用後核對實際資料表與相關文字欄位；文件記錄或資料庫預設值相同，不代表表與欄位已符合規範。核對方式見 [Migration 定序與外鍵核對]。
-- 例外：2026-11-05 工程師決定，`companies.binding_key` 欄位使用定序 `utf8mb4_bin`，讓資料庫區分只差大小寫的公司綁定憑證；`companies` 資料表與其他文字欄位仍維持上述定序，見 [`companies` schema][companies-schema]。
-
-本決策不代表已變更任何環境的資料庫，也不授權直接轉換既有資料表；既有結構若不符，仍須另有 Migration 與本次操作授權。
-
-### 初始 Migration 的外鍵參照行為
-
-2026-10-22 工程師確認保留 [初始 Migration SQL] 的 15 個外鍵行為，逐一如下。這是目前 12 個 model 的初始結構決策，不是未來新增外鍵可直接套用的通則；後續異動仍須依對應已核准設計處理。
-
-| 外鍵名稱 | 本表欄位 | 參照目標 | ON DELETE | ON UPDATE |
-| --- | --- | --- | --- | --- |
-| `login_records_user_id_fkey` | `login_records.user_id` | `users.id` | `SET NULL` | `CASCADE` |
-| `project_equipments_project_id_fkey` | `project_equipments.project_id` | `projects.id` | `RESTRICT` | `CASCADE` |
-| `project_members_project_id_fkey` | `project_members.project_id` | `projects.id` | `RESTRICT` | `CASCADE` |
-| `project_members_user_id_fkey` | `project_members.user_id` | `users.id` | `RESTRICT` | `CASCADE` |
-| `project_reports_project_id_fkey` | `project_reports.project_id` | `projects.id` | `RESTRICT` | `CASCADE` |
-| `project_reports_equipment_id_fkey` | `project_reports.equipment_id` | `project_equipments.id` | `RESTRICT` | `CASCADE` |
-| `project_reports_user_id_fkey` | `project_reports.user_id` | `users.id` | `RESTRICT` | `CASCADE` |
-| `project_reports_accepter_id_fkey` | `project_reports.accepter_id` | `users.id` | `SET NULL` | `CASCADE` |
-| `projects_company_id_fkey` | `projects.company_id` | `companies.id` | `RESTRICT` | `CASCADE` |
-| `projects_manager_user_id_fkey` | `projects.manager_user_id` | `users.id` | `RESTRICT` | `CASCADE` |
-| `refresh_tokens_user_id_fkey` | `refresh_tokens.user_id` | `users.id` | `RESTRICT` | `CASCADE` |
-| `report_attachments_report_id_fkey` | `report_attachments.report_id` | `project_reports.id` | `RESTRICT` | `CASCADE` |
-| `users_company_id_fkey` | `users.company_id` | `companies.id` | `SET NULL` | `CASCADE` |
-| `users_role_id_fkey` | `users.role_id` | `roles.id` | `RESTRICT` | `CASCADE` |
-| `vendor_tickets_report_id_fkey` | `vendor_tickets.report_id` | `project_reports.id` | `RESTRICT` | `CASCADE` |
-
-合計 3 個 `ON DELETE SET NULL`、12 個 `ON DELETE RESTRICT`，全部為 `ON UPDATE CASCADE`。這些規則不取代各模組的刪除資格、停用流程或歷史資料保留規則，也不代表已套用 Migration。其他未決設計保留原狀。
+資料表維持 utf8mb4／utf8mb4_0900_ai_ci，移除公司綁定金鑰欄位定序例外；保留外鍵依各表文件。刪除範本的 Migration 不代表可對既有庫刪歷史、刪表或 reset。
 
 ### 資料表與欄位命名
 
@@ -246,10 +181,10 @@ config 與環境範例已完成接線。每位工程師仍須在自己的開發�
 | --- | --- | --- |
 | 資料庫 table／column | `snake_case` | `users`、`create_id` |
 | Prisma model | `PascalCase` | `User` |
-| Prisma 欄位、Service／Type／參數 | `camelCase` | `createId`、`lineUserId` |
+| Prisma 欄位、Service／Type／參數 | `camelCase` | `createId`、`roleId` |
 | DB 對應 | `@map`／`@@map` | `@map("create_id")`、`@@map("users")` |
 
-後端取用的參數名、object 與 Type 的 key 一律為 camelCase；不得在應用層直接使用 snake_case 欄位名。專案級通用命名（非 DB／Prisma）仍見 `docs/project/conventions.md`（目前仍有 TODO）；資料庫與 Prisma 命名以本文件為準。
+後端取用的參數名、object 與 Type 的 key 一律為 camelCase；不得在應用層直接使用 snake_case 欄位名。專案級通用命名（非 DB／Prisma）仍見 `docs/project/conventions.md`；資料庫與 Prisma 命名以本文件為準。
 
 ### 所有資料表的基礎四欄
 
@@ -257,7 +192,7 @@ config 與環境範例已完成接線。每位工程師仍須在自己的開發�
 
 | DB 欄位 | Prisma 欄位 | 用途 | 型別與要求 |
 | --- | --- | --- | --- |
-| `create_id` | `createId` | 建立者識別 | `CHAR(36)`（Prisma：`String @db.Char(36)`）；語意對齊 [`users.id`](../../../docs/schemas/users.md)；不建立 FK；必填 |
+| `create_id` | `createId` | 建立者識別 | `CHAR(36)`（Prisma：`String @db.Char(36)`）；語意對齊 [`users.id`][users.id]；不建立 FK；必填 |
 | `create_time` | `createTime` | 建立時間 | `DateTime`；`@default(now())`；語意為本地時區當下時間（見下方時區策略） |
 | `update_id` | `updateId` | 最後更新者識別 | 同 `create_id` 型別；不建立 FK；可為 `null` |
 | `update_time` | `updateTime` | 最後更新時間 | `DateTime`；語意同本地時區；可為 `null` |
@@ -268,7 +203,7 @@ config 與環境範例已完成接線。每位工程師仍須在自己的開發�
 - `createId`／`updateId` 一般由 middleware 取得的 `user_id`（對應 `users.id`）寫入。無操作者屬罕見情境，改用專案約定的系統常數 UUID；常數名稱、值與維護處待實作時補上，本文件不臆造常數。
 - 後續更新：寫入 `updateId`，並將 `updateTime` 設為當下本地時間。
 - 禁止對 `updateTime` 使用 Prisma `@updatedAt`（該屬性會在建立時一併填值，違反「首次建立時 `update_time` 為 null」）。
-- 時區策略：稽核欄位存進資料庫的時間語意依 [環境設定](../../../docs/project/environments.md)（`Asia/Taipei`、MySQL `time_zone='+08:00'`）；本文件不重列環境細節。不以 UTC 正規化為本專案稽核欄位慣例。
+- 時區策略：稽核欄位存進資料庫的時間語意依 [環境設定]（`Asia/Taipei`、MySQL `time_zone='+08:00'`）；本文件不重列環境細節。不以 UTC 正規化為本專案稽核欄位慣例。
 - `create_id`／`update_id` 僅存 UUID 字串，語意對齊 `users.id`，不綁定資料庫外鍵，不強制參考完整性。
 
 ```prisma
@@ -278,7 +213,7 @@ updateId   String?   @map("update_id") @db.Char(36)
 updateTime DateTime? @map("update_time")
 ```
 
-本文件不定義查詢效能、索引策略、交易邊界或快取。各表索引與約束見對應 `docs/schemas/<table>.md`；快取不在本文件範圍。交易見 [交易規範](./transactions.md)。
+本文件不定義查詢效能、索引策略、交易邊界或快取。各表索引與約束見對應 `docs/schemas/<table>.md`；快取不在本文件範圍。交易見 [交易規範]。
 
 ## 待確認事項
 
@@ -307,31 +242,37 @@ updateTime DateTime? @map("update_time")
 
 ## 關聯文件
 
-- [ADR-0001：採用 Prisma 與 MySQL](../../../docs/decisions/ADR-0001-prisma-mysql.md)
-- [資料表 Schema 說明](../../../docs/schemas/README.md)
-- [Migration 規範](./migrations.md)
-- [Migration Runbook](../../../docs/runbooks/migration.md)
-- [環境設定](../../../docs/project/environments.md)
-- [交易規範](./transactions.md)
-- [後端架構](./architecture.md)
-- [模組文件說明](../../../docs/modules/README.md)
-- [Database 基礎設施說明](../src/infrastructure/database/README.md)
+- [ADR-0001：採用 Prisma 與 MySQL][ADR-0001]
+- [資料表 Schema 說明][資料表文件]
+- [Migration 規範][Migration 定序與外鍵檢視要求]
+- [Migration Runbook]
+- [環境設定]
+- [交易規範]
+- [後端架構]
+- [模組文件說明]
+- [Database 基礎設施說明]
 - [Prisma 7 設定說明]：Prisma 7 的 URL 放置位置與環境載入。
 - [Prisma shadow database 說明]：開發遷移的暫存資料庫與權限要求。
 
 [環境設定]: ../../../docs/project/environments.md
 [ADR-0001]: ../../../docs/decisions/ADR-0001-prisma-mysql.md
-[開發遷移帳號建置]: ../../../docs/runbooks/migration.md#本機開發shadow-庫與遷移帳號建置
+
 [MySQL GRANT 說明]: https://dev.mysql.com/doc/refman/8.4/en/grant.html
 [MySQL 帳號 Host 說明]: https://dev.mysql.com/doc/refman/8.4/en/account-names.html
 [MySQL CREATE USER 說明]: https://dev.mysql.com/doc/refman/8.4/en/create-user.html
 [Prisma 7 設定說明]: https://docs.prisma.io/docs/guides/upgrade-prisma-orm/v7
 [Prisma shadow database 說明]: https://www.prisma.io/docs/orm/v7/prisma-migrate/understanding-prisma-migrate/shadow-database
-[初始 Migration SQL]: ../prisma/migrations/20261022065022_init/migration.sql
-[Migration 定序與外鍵檢視要求]: ./migrations.md#定序與外鍵的-sql-檢視要求
-[Migration 定序與外鍵核對]: ../../../docs/runbooks/migration.md#定序與外鍵核對
-[companies-schema]: ../../../docs/schemas/companies.md
+[Migration 定序與外鍵檢視要求]: ./migrations.md
+
 [台北本地時間的日期轉換]: #台北本地時間的日期轉換
 [Adapter 日期轉換的完整可行性]: #adapter-日期轉換的完整可行性
-[專案資料表]: ../../../docs/schemas/projects.md
 [Adapter 7.10 日期轉換原始碼]: https://github.com/prisma/prisma/blob/7.10.0/packages/adapter-mariadb/src/conversion.ts
+
+[Migration Runbook]: ../../../docs/runbooks/migration.md
+
+[資料表文件]: ../../../docs/schemas/README.md
+[交易規範]: ./transactions.md
+[users.id]: ../../../docs/schemas/users.md
+[後端架構]: ./architecture.md
+[模組文件說明]: ../../../docs/modules/README.md
+[Database 基礎設施說明]: ../src/infrastructure/database/README.md

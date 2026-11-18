@@ -1,12 +1,12 @@
-# LINE 售服系統共用規範
+# 共用範本 API 與資料規範
 
-> 定義 LINE 售服系統 Web 與 Server 共用的 API 回應、錯誤、日期時間、分頁、Log 與前端儲存規則，讓各模組實作一致。
+> 定義 共用專案範本 Web 與 Server 共用的 API 回應、錯誤、日期時間、分頁、Log 與前端儲存規則，讓各模組實作一致。
 >
-> **文件狀態：已核准。** 2026-11-06 使用者明確核准 r1 工作包 SHA-256 對應的本輪 DEC-001～011 修訂；既列未決事項維持未決，未驗證實作或測試。前一版本：已核准。
+> **文件狀態：草稿。** 2026-11-18 依本聊天已確認的清洗決策修訂，待工程師核准。本文描述清洗後目標；程式、設定與資料庫尚未依本文變更。
 
 ## 適用範圍
 
-適用於 LINE 售服系統的 `apps/web` 與 `apps/server`。資料庫與 Prisma 的命名、基礎稽核欄位與時區語意以[資料庫規範]為準，本文件不重複定義。
+適用於 共用專案範本的 `apps/web` 與 `apps/server`。資料庫與 Prisma 的命名、基礎稽核欄位與時區語意以[資料庫規範]為準，本文件不重複定義。
 
 ## API 回應格式
 
@@ -55,7 +55,7 @@
 ## 錯誤處理
 
 - 失敗回應的 `error` 必須包含 `code` 與 `message`。
-- `code` 必須使用全大寫英文加底線，例如 `CASE_NOT_FOUND`、`BINDING_CODE_INVALID`，供程式判斷。
+- `code` 必須使用全大寫英文加底線，例如 `USER_NOT_FOUND`、`INVALID_REQUEST`，供程式判斷。
 - `message` 使用繁體中文，可直接顯示給使用者。
 
 ### 共用錯誤碼與預設訊息
@@ -130,25 +130,18 @@ Server 使用 `zod` 驗證 `params`、`query` 與 `body`。技術選用原因見
 - 每筆 Log 必須包含時間、等級、請求 ID 與使用者 ID（未登入時省略使用者 ID）。
 - Log 檔保留 30 天。
 - 禁止寫入 Log 的資料：
-  - LINE Channel Secret 與 Access Token
+  - 第三方服務密鑰與 Access Token
   - JWT
-  - 公司綁定憑證（`binding_key`）與內部代碼
-  - 客戶填寫的問題描述全文
+  - 其他驗證憑證與秘密設定
+  - 敏感業務資料全文
 
 ## 前端儲存
 
-`redux-persist` 會將資料保存至 localStorage，同一裝置的使用者都能讀取。禁止存入 localStorage 的資料：
+本輪不保留登入／頭像持久化。新專案若保存偏好，同一裝置的使用者仍可能讀取 localStorage。禁止存入 localStorage 的資料：
 
-- 公司綁定憑證（`binding_key`）與內部代碼
+- 密碼、驗證憑證與秘密設定
 - Token
-- 客戶與案件的詳細資料
-
-## 回報單單號格式
-
-- 格式為 `SR-` 加建立日期與當日流水號：`SR-YYYYMMDD-NNN`，例如 `SR-20261006-001`。
-- 日期使用回報單建立當下的台灣時間（Asia/Taipei）。
-- 當日流水號為 3 位數，不足補 0，每日從 `001` 重新起算。
-- 單號建立後不得變更。
+- 敏感使用者及業務詳細資料
 
 ## 待確認事項
 
@@ -164,20 +157,18 @@ Server 使用 `zod` 驗證 `params`、`query` 與 `body`。技術選用原因見
 
 **決策結果**
 
-待確認；須於決策後另行同步 `apps/server/docs/logging.md`，該文件不在本次修改範圍。
+待確認；須於決策後另行同步 `apps/server/docs/logging.md`，保留該項未決狀態，本輪不新增追蹤政策。
 
 ## 關聯文件
 
 - [資料庫規範]
 - [後端 Log 規範][後端 Log 規範-來源]（`apps/server` 執行期檔案 Log 落地細節；草稿）
-- [accessRecords 模組]（登入／API 超限等 DB 稽核；草稿）
 - [系統架構]
 - [專案概覽]
 
 [資料庫規範]: ../../apps/server/docs/database.md
 [後端 Log 規範]: ../../apps/server/docs/logging.md#一行格式與必要欄位
 [後端 Log 規範-來源]: ../../apps/server/docs/logging.md
-[accessRecords 模組]: ../modules/accessRecords/overview.md
 [系統架構]: ./architecture.md
 [validation-technology]: ./architecture.md#技術選用
 [後端請求資料驗證]: #後端請求資料驗證

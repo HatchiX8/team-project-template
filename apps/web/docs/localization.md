@@ -2,11 +2,11 @@
 
 > 定義 `apps/web` 畫面文字與錯誤訊息的存放方式、語系檔命名與錯誤代碼對照規則，讓日後加入其他語言時不需修改元件。
 >
-> **文件狀態：已核准。**
+> **文件狀態：草稿。** 2026-11-18 依本聊天已確認的清洗決策修訂，待工程師核准。本文描述清洗後目標；程式、設定與資料庫尚未依本文變更。
 
 ## 適用範圍
 
-適用於 `apps/web` 所有顯示給使用者的文字，包含畫面文字與錯誤訊息。API 錯誤格式見[共用規範：錯誤處理](../../../docs/project/conventions.md#錯誤處理)；日期顯示格式見[共用規範：日期與時間](../../../docs/project/conventions.md#日期與時間)。
+適用於 `apps/web` 所有顯示給使用者的文字，包含畫面文字與錯誤訊息。API 錯誤格式見[共用規範：錯誤處理]；日期顯示格式見[共用規範：日期與時間]。
 
 ## 支援語言
 
@@ -34,7 +34,7 @@
 
 **說明**
 
-錯誤訊息放在語系檔，日後在 `en.json` 加入相同 key 即可支援英文。錯誤 `code` 清單以各模組的 [API Contract](../../../docs/api-contracts/README.md) 為準；API Contract 定義新的 `code` 時，須同步補入語系檔。
+錯誤訊息放在語系檔，日後在 `en.json` 加入相同 key 即可支援英文。錯誤 `code` 清單以各模組的 [API Contract] 為準；API Contract 定義新的 `code` 時，須同步補入語系檔。
 
 **範例**
 
@@ -64,11 +64,11 @@ const message = t.has(`error.${code}`)
 - 後續業務 schema 自訂訊息也須由語系檔提供；未專門對照的 issue 使用 `validation.unknown`，不混用 API 的 `error.UNKNOWN`。
 - 表單值、驗證錯誤與送出中狀態仍留在元件內的 React 狀態，不加入表單套件或 Redux 表單狀態。
 
-使用方式與訊息對照範圍見[驗證基礎接線](./setup/validation.md)。
+使用方式與訊息對照範圍見[驗證基礎接線]。
 
 ## 日期顯示
 
-畫面顯示日期時間使用 `YYYY/MM/DD HH:mm`，以 dayjs 處理，依[共用規範：日期與時間](../../../docs/project/conventions.md#日期與時間)。
+畫面顯示日期時間使用 `YYYY/MM/DD HH:mm`，以 dayjs 處理，依[共用規範：日期與時間]。
 
 本次工程師確認的共用顯示規則如下：
 
@@ -77,18 +77,27 @@ const message = t.has(`error.${code}`)
 - 非空但無效的日期時間回報錯誤，由畫面處理，不當作空值或自動替換成目前時間。
 - API 日期時間必須帶時區；共用顯示工具不猜測缺少時區的字串。
 
-共用工具與使用方式見[日期處理基礎接線](./setup/date-time.md)。
+共用工具與使用方式見[日期處理基礎接線]。
 
 ## 未來規劃
 
 第一階段之後，語言依下列方式決定：
 
-- 預設依 LINE App 的語言。
+- 新專案語言來源另行設計；本範本不提供 LINE 語言偵測。
 - 使用者可以在畫面上自行切換。
 
 ## 關聯文件
 
-- [共用規範](../../../docs/project/conventions.md)：錯誤處理、日期與時間
-- [API Contract](../../../docs/api-contracts/README.md)：錯誤 `code` 來源
-- [前端狀態管理：呼叫 API](./state-management.md#呼叫-api)
-- [前端元件規範](./components.md)
+- [共用規範]：錯誤處理、日期與時間
+- [API Contract]：錯誤 `code` 來源
+- [前端狀態管理：呼叫 API]
+- [前端元件規範]
+
+[共用規範：錯誤處理]: ../../../docs/project/conventions.md#錯誤處理
+[共用規範：日期與時間]: ../../../docs/project/conventions.md#日期與時間
+[API Contract]: ../../../docs/api-contracts/README.md
+[驗證基礎接線]: ./setup/validation.md
+[日期處理基礎接線]: ./setup/date-time.md
+[共用規範]: ../../../docs/project/conventions.md
+[前端狀態管理：呼叫 API]: ./state-management.md#呼叫-api
+[前端元件規範]: ./components.md

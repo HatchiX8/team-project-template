@@ -1,5 +1,7 @@
 # Modules 規則
 
+> **文件狀態：草稿。** 2026-11-18 依本聊天已確認的清洗決策修訂，待工程師核准。本文描述清洗後目標；程式、設定與資料庫尚未依本文變更。
+
 本文件依 `module-template` 整理，作為後端模組開發的共用規範。新模組應依此結構實作。
 
 ## 概述
@@ -86,7 +88,7 @@ app.use("/api/xxx", requireAuth, xxxRoutes);
 // xxx.route.ts
 import { requireRole } from "@/middlewares/require-role.js";
 
-routes.get("/", requireRole("admin", "manager"), controller.list);
+routes.get("/", requireRole("admin"), controller.list);
 
 // xxx.controller.ts：service 不使用 Express，由 controller 取出操作者後傳入
 // response.locals.auth 的型別已在 src/types/express.d.ts 宣告，不需轉型
@@ -94,7 +96,7 @@ const { userId, roleId } = response.locals.auth;
 const result = await service.list({ userId, roleId });
 ```
 
-- 業務 API 必須掛 `requireAuth`。`/api/auth` 不掛，因為登入、綁定、換票與登出都在沒有有效短期票時使用；流程見 [lineAuth 流程：受保護 API 與 middleware][lineauth-middleware]。
+- 受保護 API 掛 requireAuth，再掛 requireRole；本範本不提供 /api/auth 或登入／換票端點，授權見 [通用授權][lineauth-middleware]。
 - `requireRole` 必須掛在 `requireAuth` 之後；順序錯誤時回 500，不會放行。
 - `requireRole` 是共用 middleware，`*.route.ts` 必須從 `@/middlewares/require-role.js` 引入，不從其他模組或 `modules/index.ts` 引入。
 - 可使用的角色依該模組的 `permissions.md`；角色 ID 見 [`roles` schema][roles-schema]，新增角色時須同步 `src/types/index.ts` 的 `RoleId`。
@@ -157,5 +159,5 @@ response.status(200).json({ data: result });
 - [ ] repository 不含商業邏輯
 - [ ] 型別集中於 types
 
-[lineauth-middleware]: ../../../../docs/modules/lineAuth/flows.md#受保護-api-與-middleware
+[lineauth-middleware]: ../../../../docs/modules/access-auth/overview.md
 [roles-schema]: ../../../../docs/schemas/roles.md

@@ -2,7 +2,7 @@
 
 > 記錄 ORM、資料庫引擎與 Prisma 設定責任。
 >
-> **文件狀態：已核准。** 對齊 Prisma 7 連線 URL 位置。
+> **文件狀態：草稿。** 2026-11-18 依本聊天已確認的清洗決策修訂，待工程師核准。本文描述清洗後目標；程式、設定與資料庫尚未依本文變更。
 
 ## 狀態
 
@@ -48,7 +48,7 @@
 
 Prisma CLI 由 `prisma.config.ts` 取得 schema 目錄、Migration 路徑與連線 URL。專案目前以共用載入器載入 Server 對應環境檔；實際位置與使用方式見 [資料庫規範]。CLI 設定可載入不代表 Prisma Client 已建立或應用程式已可查詢資料。
 
-2026-10-22 工程師確認 Development 配置：以 `ocs_migrator` 遷移 `official_customer_service`，專用 shadow 庫為 `official_customer_service_shadow`，權限僅限這兩個庫的遷移所需操作，不授予全域或其他庫權限。已確認的具體 SQL 權限、單一來源 IP 限制與隨機密碼提供方式，統一維護於 [資料庫規範]。
+本輪清洗取消舊售服固定庫名、帳號與初始化歷史；新專案另設定應用庫、獨立 shadow 庫及遷移帳號。權限僅限核准目標，Server 使用應用帳號；本輪不授權建庫、授權或遷移。
 
 `MIGRATION_DATABASE_URL` 與 `SHADOW_DATABASE_URL` 保存在本機 `apps/server/.env.development`，`apps/server/prisma.config.ts` 已分別接上開發遷移目標與 shadow 連線，並檢查這兩個變數。Server 保留應用帳號與 `DATABASE_URL`；變數契約見 [環境設定]。各工程師須自行完成本機建庫、帳號與授權；已完成的本機 B 任務結果見 [本機建置紀錄]，不推定其他環境亦已完成。
 
@@ -59,5 +59,5 @@ Prisma CLI 由 `prisma.config.ts` 取得 schema 目錄、Migration 路徑與連�
 
 [資料庫規範]: ../../apps/server/docs/database.md
 [環境設定]: ../project/environments.md
-[本機建置紀錄]: ../runbooks/migration.md#2026-10-22-本機建置紀錄
+[本機建置紀錄]: ../runbooks/migration.md
 [Prisma 7 升級說明]: https://docs.prisma.io/docs/guides/upgrade-prisma-orm/v7

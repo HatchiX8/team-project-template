@@ -1,112 +1,58 @@
-# LINE 售服系統
+# 團隊共用專案範本
 
-提供客戶透過 LINE 進入網頁回報售後問題，讓內部人員集中受理、處理與追蹤案件，並管理公司、人員與售服專案。LINE 負責入口與通知，主要操作在網頁系統完成。
+> **文件狀態：草稿。** 2026-11-18 依本聊天已確認的清洗決策修訂，待工程師核准。本文描述清洗後目標；程式、設定與資料庫尚未依本文變更。
 
-目前為專案初期建置版本，已建立前後端環境與共用 UI，業務功能持續開發中。本文件提供本機安裝與啟動摘要，詳細設定見[開發指南]與[環境設定]。
+提供團隊建立 Web 專案的 monorepo 基礎，整合前後端、共用元件、開發指令及 Agent 工作流程。適用新專案負責人與開發人員。
+
+## 目前狀態
+
+本輪已完成清洗決策與文件修訂，文件待核准，程式清洗尚未執行。下列說明是清洗後目標，不代表目前程式、Schema、依賴或 Compose 已更新；執行安裝與資料庫操作前須先核對實作狀態。
+
+保留通用授權、人員管理、元件與模組範例；移除公司、專案、報修、統計、通知、附件與稽核業務。Redis 選用，不保留 LINE 或 ngrok 接線。決策與邊界以 [專案概覽] 為準；修訂清單見 [文件核准入口]。
+
+## 開案準備
+
+1. 使用範本建立新 repository，替換 replace-me-team-project 套件名稱、workspace 指令、畫面及 API 標題，同步 lockfile。
+2. 依新專案設定資料庫、帳號、連接埠、網域及 Log 路徑；範例不放入真實憑證。
+3. 清洗後只保留精簡 Schema，沒有初始 Migration／seed；新專案先確認模型，再建立自己的遷移與初始資料。
+4. 新專案自行接入登入、換票與首位管理員建立方式；人員 API 仍須有效 access JWT 與 admin，不提供預設 token。
+5. 依 [Agent 入口] 使用角色流程，個人助理見 [個人助理說明]。
 
 ## 專案結構
 
-| 路徑 | 用途 |
+| 位置 | 用途 |
 | --- | --- |
-| `apps/web` | Next.js、React、TypeScript 與 Tailwind CSS 前端 |
-| `apps/server` | Express、TypeScript 與 Prisma 後端 |
-| `packages` | 跨 App 共用套件位置 |
-| `docs` | 專案規範、模組與 API 文件 |
+| apps/web | Next.js／React／Tailwind 前端 |
+| apps/server | Express／Prisma 後端 |
+| packages | 共用套件位置 |
+| docs | 規範、Schema、模組及 API 文件 |
+| openapi | API 描述與產物 |
+| project-agent | 團隊角色與工作流程 |
+| scripts | 根目錄工具 |
+| nginx | 部署代理 |
 
-## 環境需求
+## 安裝、啟動與指令
 
-- Git。
-- Node.js `24.22.3`、npm `11.19.1`，版本以根目錄 `package.json` 與 `.nvmrc` 為準。
-- Docker Desktop 與 Docker Compose，用於啟動 MySQL 8.4、Redis 8。
-- 測試用 LINE 官方帳號、Messaging API／LINE Login 憑證及 LIFF App ID。
-- 本機時區設為 `Asia/Taipei`；測試 LINE 整合時另需 HTTPS 通道。
-
-## 安裝與啟動
-
-以下指令使用 PowerShell，從 repository 根目錄執行。
-
-### 1. 取得專案與安裝依賴
-
-```powershell
-git clone <repository-url> official-customer-service
-cd official-customer-service
-node --version
-npm --version
-npm ci
-```
-
-依賴使用 npm workspaces 統一安裝，不需在各 App 重複安裝。安裝成功不代表資料庫或 Prisma Client 已準備完成。
-
-### 2. 設定環境變數
-
-環境檔不存在時才複製範例，避免覆寫既有設定：
-
-```powershell
-if (-not (Test-Path -LiteralPath 'apps/web/.env.development')) {
-  Copy-Item -LiteralPath 'apps/web/.env.development.example' -Destination 'apps/web/.env.development'
-}
-if (-not (Test-Path -LiteralPath 'apps/server/.env.development')) {
-  Copy-Item -LiteralPath 'apps/server/.env.development.example' -Destination 'apps/server/.env.development'
-}
-```
-
-依範例填入資料庫、Redis、JWT 與 LINE 必填值，Web 另填 `NEXT_PUBLIC_LIFF_ID` 與 `NEXT_PUBLIC_LINE_ADD_FRIEND_URL`。Server 啟動會檢查必填變數，即使當次不測試 LINE 功能也須準備測試憑證；設定方式見[環境設定]。實際 `.env` 檔不提交至 Git。
-
-### 3. 啟動 MySQL 與 Redis
-
-在目前 PowerShell 設定本機資料庫密碼，再啟動容器；下列密碼須替換為自己的值：
-
-```powershell
-$env:MYSQL_PASSWORD = 'replace-me-local-app-password'
-$env:MYSQL_ROOT_PASSWORD = 'replace-me-local-root-password'
-docker compose -f docker-compose.dev.yml up -d --wait
-```
-
-Server 的 `DATABASE_URL` 使用 `official_customer_service` 帳號與相同的 `MYSQL_PASSWORD`。PowerShell 變數不會自動填入 `.env.development`；URL 密碼含特殊字元時須進行 percent-encoding。
-
-### 4. 準備資料庫與 Prisma Client
-
-首次建立環境時，先依[Migration 操作手冊]建立專用 shadow database、遷移帳號與權限，並填妥 `MIGRATION_DATABASE_URL`、`SHADOW_DATABASE_URL`。完成後套用既有 Migration 並產生 Client：
-
-```powershell
-cd apps/server
-npx prisma migrate dev
-npx prisma generate
-cd ../..
-```
-
-### 5. 啟動前後端
-
-```powershell
-npm run dev
-```
-
-- Web：`http://localhost:9994`
-- Server 健康檢查：`http://localhost:9995/health`，正常回傳 `{"status":"ok"}`。
-- MySQL：`127.0.0.1:9997`；Redis：`127.0.0.1:9996`。
-
-若只需啟動前端，可執行 `npm run dev:web`。停止開發程序按 `Ctrl+C`；停止資料庫容器使用 `docker compose -f docker-compose.dev.yml down`，不加 `--volumes` 以保留資料。
-
-## 常用指令
+環境為 Git、Node.js 24.22.3、npm 11.19.1、Docker Desktop／Compose，版本以 package.json／.nvmrc 為準。清洗實作完成後，依 [開發指南] 安裝及啟動；環境檔依 [環境設定]，資料庫依 [Migration 手冊]。本輪不執行資料庫操作。
 
 | 指令 | 用途 |
 | --- | --- |
-| `npm run dev` | 同時啟動前後端 |
-| `npm run dev:web` | 只啟動前端 |
-| `npm run dev:server` | 只啟動後端 |
-| `npm run typecheck` | TypeScript 型別檢查 |
-| `npm run lint` | 程式碼規則檢查 |
-| `npm run build` | 建置各 workspace |
+| npm ci | 統一安裝 workspaces |
+| npm run dev | 同時啟動 Web／Server |
+| npm run dev:web | Web，本機 9994 |
+| npm run dev:server | Server，本機 9995，健康檢查 /health |
+| npm run lint | 程式規則 |
+| npm run typecheck | 型別檢查 |
+| npm run build | 建置 |
+| npm run openapi:generate | 產生已登錄 API 描述 |
 
-## 相關文件
+目前沒有登入／換票 API 與 test 指令；不將未執行檢查視為通過。正式部署依 [部署規範]，不能直接對既有售服庫使用精簡 Schema 或刪除資料 volume。
 
-- [開發指南]：完整安裝步驟與日常開發操作。
-- [環境設定]：環境變數、LINE 測試帳號與 HTTPS 通道。
-- [Migration 操作手冊]：遷移帳號、shadow database 與資料庫遷移操作。
-- [前端文件]、[後端文件]：各 App 的架構與使用方式。
-
+[專案概覽]: docs/project/overview.md
+[文件核准入口]: docs/project/README.md
+[Agent 入口]: AGENTS.md
+[個人助理說明]: personal-assistant/README.md
 [開發指南]: docs/project/development.md
 [環境設定]: docs/project/environments.md
-[Migration 操作手冊]: docs/runbooks/migration.md
-[前端文件]: apps/web/docs/README.md
-[後端文件]: apps/server/docs/README.md
+[Migration 手冊]: docs/runbooks/migration.md
+[部署規範]: docs/project/deployment.md

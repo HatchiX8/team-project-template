@@ -2,7 +2,7 @@
 
 > 說明模組如何使用同一個 Redis Client、執行有等待期限的指令，以及依用途處理失敗。
 >
-> **文件狀態：已核准。** 本文件依現有程式整理使用方式；範例是整合示意，並未新增業務功能或執行 Redis 讀寫。連線政策與驗證範圍以 [Redis 規範][redis-docs] 為主要來源。
+> **文件狀態：草稿。** 2026-11-18 依本聊天已確認的清洗決策修訂，待工程師核准。本文描述清洗後目標；程式、設定與資料庫尚未依本文變更。
 
 ## 適用範圍
 
@@ -112,7 +112,7 @@ export async function writeTextCache(
 
 目前套件自身的指令佇列也有上限；其拒絕若發生在 callback 內，會轉成 `REDIS_COMMAND_FAILED`，不保證所有滿載情況都回 `REDIS_QUEUE_FULL`。底層錯誤不保存在 `cause`，也不直接回傳原始 URL、指令內容或資料。
 
-一般模組以 `error instanceof RedisError` 與 `error.code` 判斷可處理的情況，其餘錯誤繼續交由既有錯誤流程處理。限流不可用時的 HTTP 映射、超限時的 `429` 及可選快取回源政策，依 [Redis 規範][redis-docs] 與模組規範；這個目錄不操作 Express 回應，也尚未實作限流 Middleware。
+一般模組以 `error instanceof RedisError` 與 `error.code` 判斷可處理的情況，其餘錯誤繼續交由既有錯誤流程處理。本範本移除舊限流及超限落庫規則，未來使用端的 HTTP 映射與快取回源政策另依 [Redis 規範][redis-docs] 與模組規範；這個目錄不操作 Express 回應，也尚未實作限流 Middleware。
 
 ## 生命週期與使用限制
 

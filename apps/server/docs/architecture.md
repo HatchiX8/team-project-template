@@ -2,7 +2,7 @@
 
 > 說明後端目錄與模組分工，幫助判斷程式應放在哪裡。
 >
-> **文件狀態：已核准。** 2026-11-09 依工程師決策在允許依賴補上 `middlewares` → `shared`、`types`，同日工程師重新核准。前一版本：2026-11-06 依工程師決策在後端目錄與允許依賴補上 `scripts/`，同日工程師重新核准。前一版本：2026-11-06 依工程師決策寫入 Key 生成函式 `generateBindingKey()` 的位置與介面，同日工程師重新核准。前一版本：2026-11-05 經工程師逐組核准。本文件涵蓋 `src/` 資料夾責任與模組分層導讀；核准範圍限已列內容，未驗證實作。模組實作約定、程式範例與檢查清單以 [模組開發規範][modules-readme] 為準。
+> **文件狀態：草稿。** 2026-11-18 依本聊天已確認的清洗決策修訂，待工程師核准。本文描述清洗後目標；程式、設定與資料庫尚未依本文變更。
 
 ## 用途與常用做法
 
@@ -26,11 +26,11 @@ src/
 ├─ app.ts            # 建立 Express App，掛載共用 Middleware 與 API 路徑
 ├─ index.ts          # Process 啟動入口
 ├─ config/           # 環境變數與應用設定
-├─ middlewares/      # 可共用的 Express Middleware（例如 multer 上傳）
+├─ middlewares/      # 可共用的 Express Middleware（例如授權與錯誤處理）
 ├─ modules/          # 依商業功能組織的後端模組
-├─ jobs/             # 背景工作：node-cron／p-queue 註冊與觸發入口
+├─ jobs/             # 背景工作：未來背景工作落點；本輪不保留預設排程
 ├─ infrastructure/   # Database、Cache、Storage 與外部服務實作
-├─ scripts/          # 手動執行的維運腳本（例如種子資料）
+├─ scripts/          # 手動工具（例如 OpenAPI 產生器）；移除業務 seed
 ├─ shared/           # 確實跨模組共用的基礎能力
 └─ types/            # 跨模組或全域 TypeScript 型別（若適用）
 ```
@@ -58,18 +58,9 @@ Prisma Client 與資料庫連線放在 `infrastructure/database`；Prisma schema
 
 跨表查詢：需要讀寫他模組所維運的資料表時，在**本模組**的 `*.repository.ts` 撰寫所需查詢；不透過 import 他模組的 repository。不要求因此把查詢抽到 `shared/`。
 
-### Key 生成函式的依賴方式
-
-`binding_key` 的生成函式放在 `apps/server/src/shared/binding-key.ts`，公開介面為 `generateBindingKey(): string`：不接收參數，回傳一組新的 `binding_key`。
-
-- bindingCredentials 負責定義 Key 的規則，程式放在 `shared`；規則見 [憑證生成規則][binding-generation]。
-- 建立公司時，orgMaintenance 後端依 `modules` → `shared` 的既有依賴方向呼叫此函式（見 [建立公司契約][create-company-contract]），不開放模組互相 import。
-- 種子資料與建立公司呼叫同一支函式。
-- 公司列表查看 Key 仍直接讀 DB，不呼叫此函式。
-
 ### 背景工作程式放置
 
-`node-cron`／`p-queue` 的註冊、佇列建立與背景觸發入口放在 `src/jobs/`，不放在 `infrastructure/` 或 `shared/`。即使沒有對應的 HTTP route，業務步驟仍放在對應模組的 `*.service.ts`／`*.repository.ts`；`jobs/` 只負責註冊、入隊與呼叫模組。機制、重試與失敗處理以 [背景工作規範][background-jobs-docs] 為準；目錄說明見 [jobs README][jobs-readme]。
+本範本移除報修排程及啟停接線，不要求保留無使用端的 node-cron／p-queue 依賴。日後新專案如需排程／佇列，另行核准選型與工作規則；通用設計參考 [背景工作規範][background-jobs-docs]，不在本輪新增示範。
 
 ### 模組命名與分工
 
@@ -116,6 +107,3 @@ modules/
 [database-docs]: ./database.md
 [background-jobs-docs]: ./background-jobs.md
 [jobs-readme]: ../src/jobs/README.md
-
-[binding-generation]: ../../../docs/modules/bindingCredentials/data-rules.md#binding_key-格式與產生方式
-[create-company-contract]: ../../../docs/api-contracts/orgMaintenance/create-company.md

@@ -1,26 +1,20 @@
 # OpenAPI 規格產生
 
-> 說明如何從 Server 的 OpenAPI 定義重新產生本目錄的規格檔。
->
-> **文件狀態：已核准。** 記錄目前的操作方式。
+> **文件狀態：草稿。** 2026-11-18 依本聊天已確認的清洗決策修訂，待工程師核准。本文描述清洗後目標；程式、設定與資料庫尚未依本文變更。
 
-## 重新產生規格
+說明清洗後的描述維護，適用 openapi.yaml 及 Server 產生器。
 
-1. 依 [API Contract] 更新 Server 的 API 實作，並在 [OpenAPI 產生器]新增或更新對應的端點定義。
-2. 在 repository 根目錄執行以下指令：
+## 目標與現況
 
-   ```bash
-   npm run openapi:generate
-   ```
+後續 Developer 須移除公司、專案、報修、統計、稽核與登入綁定描述，只保留核准的 [人員 API]、健康檢查，以及實際登錄且仍保留的範例端點。不以產生器現況反推規格。
 
-3. 查看 [openapi.yaml] 的輸出。每次執行都會重寫該檔案，規格異動請從 Server 的定義更新。
+本輪只改文件，產生器與 openapi.yaml 仍可能含舊業務，尚未重新產生；不將本文視為已同步。
 
-指令只會輸出已登錄的端點，目前包含 `GET /health` 與維護模組的 7 支 API。單獨修改 Markdown API Contract 不會更新輸出。
+## 產生方式
 
-## Swagger UI
+依核准 [API 入口] 修改實作與產生器，再從根目錄執行 npm run openapi:generate，檢視輸出與契約是否一致。不手改生成產物代替更新來源。
 
-[openapi.yaml] 可供 Swagger UI 讀取。目前專案尚未掛載 Swagger UI，執行產生指令後會得到規格檔。若要在瀏覽器互動查看或試打 API，需另外設定 Swagger UI 讀取這份檔案。
+Swagger UI 尚未掛載；本輪不新增互動試打介面或執行任何業務 API。
 
-[API Contract]: ../docs/api-contracts/README.md
-[OpenAPI 產生器]: ../apps/server/src/scripts/generate-openapi.ts
-[openapi.yaml]: ./openapi.yaml
+[人員 API]: ../docs/api-contracts/orgMaintenance/README.md
+[API 入口]: ../docs/api-contracts/README.md

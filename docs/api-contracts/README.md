@@ -1,23 +1,13 @@
-# API Contract
+# API 契約入口
 
-人工維護並經工程師核准的 API 介面來源放在：
+> **文件狀態：草稿。** 2026-11-18 依本聊天已確認的清洗決策修訂，待工程師核准。本文描述清洗後目標；程式、設定與資料庫尚未依本文變更。
 
-```text
-docs/api-contracts/<module-name>/<api-name>.md
-```
+供清洗後人員管理及 API 描述維護使用。
 
-每份 Contract 至少應涵蓋 Endpoint、Request、Response、驗證條件、Error Code、權限、行為約定與範例。`openapi/` 中的規格是衍生物，不應作為另一份獨立手動維護的來源。
+保留 [人員 API]；健康檢查維持 GET /health、回應 status:ok；module-template 是既有示範，不視為正式業務功能。認證依 [授權規格]，回應與錯誤依 [共用規範]。
 
-## 模組契約
+移除公司、LINE 登入綁定、專案、報修、統計匯出及稽核契約。OpenAPI 產生器與產物由後續 Developer 僅保留相應端點；本輪不改生成程式或 openapi.yaml，不宣稱描述已同步。
 
-| 模組 | 入口 | 狀態 |
-| --- | --- | --- |
-| 專案管理（projectManagement） | [19 支端點與共通規則][project-management-api] | 專案管理頁 17 支已完成實作串接；建單選單 2 支為草稿，未實作 |
-| 維護模組（orgMaintenance） | [端點、決策與待確認事項](./orgMaintenance/README.md) | 已完成實作串接 |
-| 統計分析（dataAnalytics） | [候選選項、統計查詢與 Excel 匯出][data-analytics-api] | 已完成文件建置 |
-| 存取紀錄模組（accessRecords） | [端點與共用約定](./accessRecords/README.md) | 已核准；未實作或串接 |
-
-各契約的草稿／核准狀態以文件自身標記為準。本索引不代表契約或程式已完成核准。
-
-[project-management-api]: ./projectManagement/README.md
-[data-analytics-api]: ./dataAnalytics/README.md
+[人員 API]: ./orgMaintenance/README.md
+[授權規格]: ../modules/access-auth/overview.md
+[共用規範]: ../project/conventions.md

@@ -1,5 +1,7 @@
 # Table
 
+> **文件狀態：草稿。** 2026-11-18 依本聊天已確認的清洗決策修訂，待工程師核准。本文描述清洗後目標；程式、設定與資料庫尚未依本文變更。
+
 說明 `@/components/common/table` 的欄位設定、資料傳入、載入狀態及使用限制。
 
 > 本文件移置原共用目錄的元件說明，不變更既有核准與驗收狀態。
@@ -50,7 +52,7 @@ const columns: TableProps<Row>["columns"] = [
 
 Table 沒有自行宣告 Client 邊界；可在 Server Component 內建立欄位後直接渲染，或在 Client Component 內使用。包含事件的 `render` 須位於 Client 端；不得把欄位函式或 `getRowKey` 從 Server Component 當作 props 跨入 Client Component。狀態標籤、權限、API、分頁、排序、勾選與彈窗由使用端管理，第一版不內建這些行為。
 
-目前維護管理的公司、客戶端人員與內部人員表格已接入；資料與搜尋留在 `maintenancePanel`，欄位與操作留在頁面內的 `maintenance-table`。
+清洗目標只保留通用人員管理表格，移除公司及客戶／內部分類；資料與搜尋留在 `maintenancePanel`，欄位與操作留在頁面內的 `maintenance-table`。
 
 ## 關聯文件
 

@@ -2,7 +2,7 @@
 
 > 說明後端背景工作的觸發、執行、重試、重複執行處理與失敗紀錄。
 >
-> **文件狀態：草稿。** 待工程師核准後始為正式實作依據。
+> **文件狀態：草稿。** 2026-11-18 依本聊天已確認的清洗決策修訂，待工程師核准。本文描述清洗後目標；程式、設定與資料庫尚未依本文變更。
 
 ## 用途與常用做法
 
@@ -53,14 +53,7 @@
 
 ### 排程與佇列工具
 
-| 項目 | 專案約定 |
-| --- | --- |
-| 排程 | 使用 `node-cron`，依週期觸發檢查或工作；已知用途包含逾時未接單檢查 |
-| 佇列 | 使用 `p-queue`，在同一程序內限制同時執行數或發送速率，例如控制對外推播速度；入隊後依設定出隊執行 |
-
-`p-queue` 是程序內佇列，不是獨立的外部工作佇列服務（job broker）。未另開決策前，禁止引入 Redis Queue、Bull、獨立 worker 程序等作為背景工作基礎設施，也禁止以外部佇列服務或獨立 worker 套件取代目前的 `node-cron` 與 `p-queue`。
-
-本文件不列完整工作清單，也不寫死各工作的 cron 運算式或 `p-queue` 的 concurrency、interval 等數值。個別參數由該工作所屬模組文件或 [專案架構][project-architecture] 維護；本文件只定工具與共用機制。已知例子：逾時未接單檢查為每分鐘一次，見 [專案架構 — 逾時未接單排程][project-architecture-timeout]。
+本範本清除報修排程及無使用端的排程／佇列依賴，不要求保留 node-cron、p-queue 或建立通用示範。以下通用設計原則只供日後新專案另行核准背景工作時採用，不代表目前存在排程或已選工具。
 
 ### 部署與防重跑
 
@@ -70,9 +63,7 @@
 
 ### 觸發與模組銜接
 
-- `node-cron`／`p-queue` 的註冊、佇列建立與背景觸發入口放在 `src/jobs/`；業務步驟放在對應模組的 service／repository。目錄與依賴見 [後端架構][architecture] 與 [jobs README][jobs-readme]。
-- 不必一律先入 `p-queue`。會呼叫外部服務、需要限流的工作（例如推播）應透過 `p-queue`；以檢查或資料庫處理為主的工作，可由排程直接呼叫模組。
-- 各工作的觸發條件、處理資料與業務規則由模組文件定義，例如 [dataCleanup][dataCleanup]、逾時通知與推播相關模組。
+未來若新增工作，觸發與註冊入口放 jobs，業務與資料處理仍在 service／repository；不新增舊售服清理、逾時或通知需求。
 
 ### 工作重試策略
 
@@ -85,13 +76,13 @@
 | 可重試 | 暫時性問題：網路逾時、連線中斷、對方服務 5xx 或暫時不可用 |
 | 不可重試 | 業務拒絕、參數錯誤、權限不足，以及明確「不要再做」的結果 |
 
-已由模組或專案架構規定不重試的工作，維持不重試。例如逾時未接單通知只嘗試一次，見 [專案架構 — 逾時未接單排程][project-architecture-timeout]。
+已由模組或專案架構規定不重試的工作，維持不重試。
 
 工作重試與交易引擎層自動重試分開處理。禁止用失敗交易的自動重試冒充或取代工作重試；交易引擎層自動重試在確認前不開放，依 [交易規範][transactions] 辦理。
 
 ### 工作狀態與失敗追查
 
-- 第一版不強制將工作執行狀態（例如 `queued`、`running`、`succeeded`、`failed`）持久化到資料庫；不強制各模組實作工作狀態機。模組若有需要可自行實作；例如 [dataCleanup][dataCleanup] 第一版不實作 job 狀態機。
+- 第一版不強制將工作執行狀態（例如 `queued`、`running`、`succeeded`、`failed`）持久化到資料庫；不強制各模組實作工作狀態機。模組若有需要可自行實作。
 - 最終失敗以 Log 追查為準；第一版不做死信佇列，也不強制另存失敗工作。
 - 第一版不強制對最終失敗另行告警，也不另建失敗專用稽核表。
 
@@ -101,8 +92,6 @@
 - [Log 規範][logging]：失敗紀錄的等級與欄位。
 - [後端架構][architecture]：後端目錄與分工。
 - [jobs README][jobs-readme]：`src/jobs/` 目錄用途。
-- [專案架構 — 逾時未接單排程][project-architecture-timeout]：逾時未接單排程與技術選用。
-- [dataCleanup][dataCleanup]：資料清理的業務內容與第一版不實作 job 狀態機。
 - [模組文件說明][modules-readme]：個別工作的業務規則與流程文件。
 
 [transactions]: ./transactions.md
@@ -111,6 +100,4 @@
 [architecture]: ./architecture.md
 [jobs-readme]: ../src/jobs/README.md
 [project-architecture]: ../../../docs/project/architecture.md
-[project-architecture-timeout]: ../../../docs/project/architecture.md#逾時未接單排程
-[dataCleanup]: ../../../docs/modules/dataCleanup/overview.md
 [modules-readme]: ../../../docs/modules/README.md

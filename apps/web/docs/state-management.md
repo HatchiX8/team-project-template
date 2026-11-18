@@ -2,11 +2,11 @@
 
 > 定義 `apps/web` 從後端取得的資料、畫面狀態、表單狀態與瀏覽器保存資料的放置位置，以及呼叫 API 的統一方式。
 >
-> **文件狀態：已核准。**
+> **文件狀態：草稿。** 2026-11-18 依本聊天已確認的清洗決策修訂，待工程師核准。本文描述清洗後目標；程式、設定與資料庫尚未依本文變更。
 
 ## 適用範圍
 
-適用於 `apps/web/src` 下所有狀態與 API 呼叫。API 回應格式與錯誤格式見[共用規範](../../../docs/project/conventions.md)；Redux 相關檔案位置見[前端架構](./architecture.md)。
+適用於 `apps/web/src` 下所有狀態與 API 呼叫。API 回應格式與錯誤格式見[共用規範]；Redux 相關檔案位置見[前端架構]。
 
 ## 名詞說明
 
@@ -22,7 +22,7 @@
 | 狀態類型                                                      | 放置位置                                         | 重新整理後                        | 離開路由區段後 |
 | ------------------------------------------------------------- | ------------------------------------------------ | --------------------------------- | -------------- |
 | 畫面狀態、只在單一元件使用的狀態                              | 元件內的 React 狀態                              | 消失                              | 消失           |
-| 表單狀態                                                      | 元件內的 React 狀態，見[表單](#表單)             | 消失                              | 消失           |
+| 表單狀態                                                      | 元件內的 React 狀態，見[表單]             | 消失                              | 消失           |
 | 只在單一頁面使用的後端資料                                    | 頁面或元件內的 React 狀態                        | 消失                              | 消失           |
 | 只屬於一個 Page、由 2 個以上區塊或 Feature 一起讀寫，不需保存 | 該 Page 的 `_store`，不交給 `redux-persist` 保存 | 消失                              | 重設           |
 | 只屬於一個 Page、需要保存在瀏覽器                             | 該 Page 的 `_store`，交給 `redux-persist` 保存   | 還原                              | 重設           |
@@ -34,8 +34,8 @@
   - 同一 Page 有 2 個以上區塊或 Feature 需要一起讀寫。
   - 需要交給 `redux-persist` 保存在瀏覽器。
 - 頁面區域狀態、表單狀態與單一元件狀態禁止預設放入 Redux。
-- 需要保存在瀏覽器的資料，即使只有一個頁面使用，也必須放入 Redux，因為 `redux-persist` 只能保存 Redux 中的資料；可以保存的內容見[瀏覽器保存的資料](#瀏覽器保存的資料)。
-- Redux 定義檔的位置見[前端架構：Redux 定義位置](./architecture.md#redux-定義位置)；離開路由區段時的重設規則見[前端架構：離開頁面時重設狀態](./architecture.md#離開頁面時重設狀態)。
+- 需要保存在瀏覽器的資料，即使只有一個頁面使用，也必須放入 Redux，因為 `redux-persist` 只能保存 Redux 中的資料；可以保存的內容見[瀏覽器保存的資料]。
+- Redux 定義檔的位置見[前端架構：Redux 定義位置]；離開路由區段時的重設規則見[前端架構：離開頁面時重設狀態]。
 
 ## 後端資料的取得
 
@@ -48,12 +48,12 @@
 
 所有 API 呼叫必須透過 `src/lib` 的共用 axios；`src/lib` 以外的程式禁止自行 `axios.create` 建立其他實例。共用 axios 統一處理：
 
-- 網址前綴固定為 `/api`；Web 與 API 共用同一網域，登入 cookie 由瀏覽器自動帶上。
+- 網址前綴固定為 `/api`；Web 與 API 共用同一網域；本範本只保留記憶體 access token 與換票回呼，不提供登入 cookie 流程。
 - 成功時拆除回應外層的 `success`／`data`，直接回傳 `data`。
-- 失敗時統一轉成帶有錯誤 `code` 的錯誤物件，畫面依 `code` 顯示訊息，見[前端語系：錯誤訊息](./localization.md#錯誤訊息)。
-- 收到 401 時，統一導向登入流程，見[前端路由](./routing.md#登入與導頁規則)。
+- 失敗時統一轉成帶有錯誤 `code` 的錯誤物件，畫面依 `code` 顯示訊息，見[前端語系：錯誤訊息]。
+- 收到 UNAUTHORIZED 時，僅在已註冊回呼下執行單次換票；失效交回呼處理，不內建導向登入頁，見[前端路由]。
 
-各 Feature 呼叫 API 的函式放在 `features/<featureName>/api`；頁面區塊的函式放在 `app/<route>/_block/<blockName>/api`，見[前端架構](./architecture.md#頁面區塊)。頁面元件、頁面區塊與 Feature 區塊都可以呼叫 API；共用元件（`components/`）禁止呼叫，見[前端元件規範](./components.md#元件分類)。
+各 Feature 呼叫 API 的函式放在 `features/<featureName>/api`；頁面區塊的函式放在 `app/<route>/_block/<blockName>/api`，見[前端架構][前端架構-2]。頁面元件、頁面區塊與 Feature 區塊都可以呼叫 API；共用元件（`components/`）禁止呼叫，見[前端元件規範]。
 
 ## 表單
 
@@ -74,19 +74,30 @@ Toast 整合容器負責銜接 Redux 與顯示元件；`components/common` 仍�
 
 ## 瀏覽器保存的資料
 
-`redux-persist` 會將資料保存至 localStorage，同一裝置的使用者都能讀取。
+本輪移除 LINE 頭像及專用 redux-persist 接線。auth 的狀態、access token、使用者及角色只放記憶體；feedback／Toast 不持久化。
 
-- 只能保存列表篩選條件、畫面偏好（例如側邊欄是否收合），以及自己的 LINE 頭像網址。頭像網址的保存與清除時機見[前端路由：使用者名稱與頭像](./routing.md#使用者名稱與頭像)。
-- 頭像網址和 Token 都放在 `src/store` 的登入狀態裡，只保存頭像網址；Token、目前登入者與登入狀態都不保存。
-- 系統角色禁止保存，每次向後端重新取得，使系統管理員變更角色後立即生效。
-- 禁止保存[共用規範：前端儲存](../../../docs/project/conventions.md#前端儲存)所列資料：公司綁定憑證（`binding_key`）與內部代碼、Token、客戶與案件的詳細資料。
+若新專案另有列表篩選／畫面偏好儲存需求，須遵守 [共用規範] 的敏感資料限制；不為保留套件而新增假偏好。前端角色僅作顯示，Server 每次依最新資料授權。
 
 ## 關聯文件
 
-- [共用規範](../../../docs/project/conventions.md)：API 回應格式、錯誤處理、前端儲存
-- [前端架構](./architecture.md)
-- [前端路由](./routing.md)
-- [前端語系](./localization.md)
+- [共用規範]：API 回應格式、錯誤處理、前端儲存
+- [前端架構]
+- [前端路由][前端路由-2]
+- [前端語系]
 - [共用操作回饋]：提交狀態、Toast 與刪除確認的互動約定。
 
 [共用操作回饋]: ./components.md#共用操作回饋
+
+[共用規範]: ../../../docs/project/conventions.md
+
+[前端架構]: ./architecture.md
+[表單]: #表單
+[瀏覽器保存的資料]: #瀏覽器保存的資料
+[前端架構：Redux 定義位置]: ./architecture.md#redux-定義位置
+[前端架構：離開頁面時重設狀態]: ./architecture.md#離開頁面時重設狀態
+[前端語系：錯誤訊息]: ./localization.md#錯誤訊息
+[前端路由]: ./setup/http-client.md#登入與換票擴充
+[前端架構-2]: ./architecture.md#頁面區塊
+[前端元件規範]: ./components.md#元件分類
+[前端路由-2]: ./routing.md
+[前端語系]: ./localization.md

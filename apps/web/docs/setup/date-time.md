@@ -2,7 +2,7 @@
 
 > 說明 Web 的 dayjs 共用入口、顯示設定與空值／無效日期處理。
 >
-> **文件狀態：已核准。**
+> **文件狀態：草稿。** 2026-11-18 依本聊天已確認的清洗決策修訂，待工程師核准。本文描述清洗後目標；程式、設定與資料庫尚未依本文變更。
 
 ## 適用範圍
 
@@ -55,6 +55,6 @@ formatDateTime(null);                       // —
 
 [前端語系]: ../localization.md#日期顯示
 [共用規範]: ../../../../docs/project/conventions.md#日期與時間
-[環境設定]: ../../../../docs/project/environments.md#時區
+[環境設定]: ../../../../docs/project/environments.md#服務及選用能力
 [Day.js 時區轉換]: https://day.js.org/docs/en/timezone/converting-to-zone
 [Day.js 嚴格驗證]: https://day.js.org/docs/en/parse/is-valid

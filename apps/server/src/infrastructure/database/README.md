@@ -2,7 +2,7 @@
 
 > Server 共用的 Prisma／MySQL 連線層，負責 Client 共用、連線池管理與資料庫邊界的日期轉換，供各業務模組的資料存取程式使用。
 >
-> **文件狀態：已核准。** 本文件說明現有程式的用途與使用方式；正式約定以 [資料庫規範] 為準。
+> **文件狀態：草稿。** 2026-11-18 依本聊天已確認的清洗決策修訂，待工程師核准。本文描述清洗後目標；程式、設定與資料庫尚未依本文變更。
 
 ## 用途與檔案分工
 
@@ -27,7 +27,7 @@ Prisma schema 與 Migration 位於 [prisma 目錄]，個別表結構見 [資料�
 
 | 情境 | 實際行為 |
 | --- | --- |
-| 公司模組與專案模組各呼叫一次 | 在同一個 Server 程序內取得同一個 Client 與連線池 |
+| 不同 Repository 各呼叫一次 | 在同一個 Server 程序內取得同一個 Client 與連線池 |
 | 多個請求同時查詢 | 各自執行自己的查詢，由連線池分配可用連線；不保證使用同一條 MySQL 連線 |
 | 再次呼叫相同查詢 | 仍會執行查詢；共用 Client 不代表快取上次的查詢結果 |
 | 多個查詢需要一起成功或回滾 | 共用 Client 不會自動形成交易，仍須由業務流程明確使用交易介面 |
@@ -35,7 +35,21 @@ Prisma schema 與 Migration 位於 [prisma 目錄]，個別表結構見 [資料�
 
 共用實例由 Server 關閉流程釋放。若明確呼叫 `disconnectDatabase()` 並成功完成，保存的實例會清除；之後再呼叫 `getPrismaClient()` 才會重新建立。一般業務請求不負責這個生命週期。
 
-### 範例一：依公司代碼查詢公司
+### 通用帳號查詢範例
+
+以下是清洗後 User 模型的使用示意，不表示實際 model 已更新或執行過查詢。
+
+~~~typescript
+const db = getPrismaClient();
+const user = await db.user.findUnique({
+  where: { id: userId },
+  select: { id: true, name: true, roleId: true, status: true },
+});
+~~~
+
+使用端仍須依核准 API 執行授權與回應投影；共用 Client 不替代權限檢查。移除原公司／專案查詢示例，日期政策仍依資料庫規範。
+
+## 範例一：依公司代碼查詢公司
 
 例如公司維護功能需要依代碼取得公司的名稱與狀態時，由該模組的 Repository 取得 Client，再呼叫對應 model。`getPrismaClient()` 本身不會查公司資料，真正執行查詢的是 `prisma.company.findUnique()`。
 

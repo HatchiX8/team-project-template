@@ -2,7 +2,7 @@
 
 > 定義 Server 共用 Redis Client 的連線、指令失敗與關閉方式，供共用連線層與後續模組使用。
 >
-> **文件狀態：草稿。** 本次依現有實作同步介面、使用方式與既有驗證紀錄，待工程師核准本次修訂；原已確認的連線與業務決策維持不變。待確認事項仍須另行決策，Client 已實作不代表限流、業務快取或完整環境驗收已完成。
+> **文件狀態：草稿。** 2026-11-18 依本聊天已確認的清洗決策修訂，待工程師核准。本文描述清洗後目標；程式、設定與資料庫尚未依本文變更。
 
 ## 適用範圍
 
@@ -68,16 +68,13 @@
 
 Test 與 Development 不得使用相同 DB 編號，依 [測試規範] 執行隔離。實作本文件不代表三份實際環境檔已填妥，也不授權修改環境範例。
 
-Development 的 [開發用 Docker Compose] 已使用 AOF 與資料 volume；這是開發配置，不變更 [系統架構] 中正式環境 Redis 不作持久資料保存的政策。任何環境的模組都不得依賴 Redis 資料永遠存在。
+Development 的選用 Redis 可保留既有 AOF 與資料 volume；這是選用配置，不把 Redis 當成資料真實來源。任何環境的模組都不得依賴 Redis 資料永遠存在。
 
 ### 啟動與連線驗證
 
-1. 載入並檢查 Server 環境設定，建立 Client 時先註冊 `error` 事件處理。
-2. Redis 必須成功連線並通過 `PING`，MySQL 也必須通過既有驗證，才可以監聽 HTTP。
-3. Redis 單次建立連線逾時為 `3` 秒；Redis 啟動驗證總期限為 `5` 秒，包含連線、握手與 `PING`，不得分階段重新計算期限。
-4. 啟動階段不反覆重試。連線、驗證失敗或總期限到達時，不監聽 HTTP，釋放已建立的 Redis／MySQL 資源，並以非零狀態結束。
+Redis 為選用擴充，未啟用時不要求 REDIS_URL、不呼叫 connectRedis、不阻擋 HTTP；預設 Compose 不啟動 Redis，server 不依賴其 healthcheck。保留 Client／範例供新專案明確接入，不新增沒有使用端的快取／限流。
 
-MySQL 連線規則仍依 [資料庫規範]；Redis 的 5 秒期限不是整個 Server 啟動流程的共同期限。
+明確啟用才驗證 URL、註冊 error 事件、連線並 PING；沿用單次 3 秒、總驗證 5 秒與失敗清理，不無限重試。啟用方定義功能就緒接點，不把選用服務重新變成所有 Server 的啟動條件。
 
 ### 執行期間重連與指令等待
 
@@ -104,20 +101,7 @@ MySQL 連線規則仍依 [資料庫規範]；Redis 的 5 秒期限不是整個 S
 
 ### 指令失敗處理
 
-| 用途／情況 | 處理方式 |
-| --- | --- |
-| 純查詢快取讀取失敗 | 使用端回 MySQL 查詢，仍執行原有權限與資料可見範圍檢查 |
-| 快取填入失敗 | 不改變已成功的業務結果，留下安全診斷資訊 |
-| 快取刪除或失效處理失敗 | 明確回報，不一律當作可忽略；模組須定義如何避免讀取過時資料 |
-| 限流計數不可用 | 拒絕受保護操作，回 HTTP `500`，錯誤代碼 `REDIS_UNAVAILABLE` |
-| 已確認超過限流門檻 | 依既有規則回 HTTP `429` |
-| 逾時或斷線，無法確認執行結果 | 不自動重送寫入，不宣稱未執行 |
-
-限流計數不可用不等於已確認超限，不能直接回 `429`。初期沿用 [共用規範] 已列出的 `500`，不新增 `503`。API 失敗外層結構與繁體中文訊息沿用共用規範；Redis 共用連線層不直接依賴 Express 回應物件，HTTP 映射由使用端與共用錯誤處理負責。
-
-目前的 `RedisError` 是 infrastructure 錯誤，尚未接入限流 Middleware 或專用 HTTP 錯誤映射；上表的限流回應是後續使用端必須遵循的規範，不代表本次已新增對應 API。實際錯誤代碼與使用範例見 [Redis 目錄 README][redis-readme]。
-
-診斷資訊記錄連線狀態變化與安全錯誤代碼，同一故障持續重連時避免逐次重複輸出。不記錄完整 URL、密碼或 Redis 資料內容；共用 Logger 的實作仍維持暫緩，不因本文件新增該工作。
+保留 RedisError、安全診斷、等待期限及結果不明處理，不自動重送寫入。fallback、快取及限流政策由新專案另訂；本範本沒有業務使用端，不沿用舊售服限流門檻或 HTTP 映射要求。
 
 ### 程序關閉與資源釋放
 
@@ -137,7 +121,7 @@ TTL（Time To Live）是 Key 的有效期限。所有應用 Key 必須有到期�
 
 | 項目 | 約定 |
 | --- | --- |
-| Key 格式 | `ocs:<環境>:<用途>:v1:<識別片段>`；環境使用 `development`、`test`、`production` |
+| Key 格式 | `<project>:<環境>:<用途>:v1:<識別片段>`；環境使用 `development`、`test`、`production` |
 | 用途 | 依用途區分，例如 `cache`、`rate-limit` |
 | 資料範圍 | 識別片段包含必要的公司、使用者與查詢條件，避免跨公司或跨權限誤用同一份快取 |
 | 敏感資訊 | 不放 Token、密碼、問題全文；必要識別片段採一致編碼或雜湊 |
@@ -147,41 +131,10 @@ TTL（Time To Live）是 Key 的有效期限。所有應用 Key 必須有到期�
 | 日期 | JSON 日期使用含時區的 ISO 字串，格式依 [共用規範]，不套用 MySQL 的台北本地時間儲存轉換 |
 | 清理 | 刪除明確 Key；批次維護使用 `SCAN`，應用程式不得使用 `KEYS *`、`FLUSHDB` 或 `FLUSHALL` |
 
-例如 `ocs:development:cache:v1:...` 用於說明已確認的命名骨架；各模組識別片段、快取內容、查詢參數正規化與失效條件仍須另行確認。共用 Client 不代替模組決定資料可見範圍。
+例如 `<project>:development:cache:v1:...` 用於說明已確認的命名骨架；各模組識別片段、快取內容、查詢參數正規化與失效條件仍須另行確認。共用 Client 不代替模組決定資料可見範圍。
 
-限流的聚合範圍、分鐘窗、預設門檻與超限落庫責任，以 [accessRecords 資料規則] 為主要來源。本文件只定義 Redis 連線與不可用時的處理，不另維護一套限流業務規則。
+本輪移除舊限流及稽核業務規則。未來限流與快取政策由新專案另行設計，不由共用 Client 決定。
 
-後續限流接線須遵守已確認的全路由合併計數決策：計數鍵依使用者或未登入 IP 與分鐘窗組成，不包含路由；錯誤及超限後被拒絕的請求亦須計入。上限由 `RATE_LIMIT_MAX_REQUESTS` 設定，預設 `20`、須為正整數；載入與生效方式見 [環境設定的限流上限][rate-limit-environment]。超限紀錄仍保留路由資訊，`request_count` 只記錄同一紀錄鍵、同窗內該路由因超限被拒絕的累計次數，首次被拒絕為 `1`，不包含放行請求，也不是全路由總數。完整語意、更新範例及寫入失敗可能造成缺漏的限制見 [超限紀錄次數定義][request-count-rules]。此摘要不代表已實作限流或修改資料模型。
-
-## 待確認事項
-
-### 模組快取期限與失效方式
-
-**背景**
-
-共用連線層已確認所有 Key 必須有 TTL，但不同資料對過時內容的容忍程度與權限範圍不同，不能使用單一快取期限套用所有模組。
-
-**待決定問題**
-
-各模組是否使用快取、快取哪些欄位、TTL 秒數、識別片段與查詢參數正規化方式、更新後失效條件，以及失效操作失敗時如何避免使用過時資料。
-
-**決策結果**
-
-工程師已確認：目前不替任何業務模組預先加入快取；各模組開發時依需求決定。具體資料、TTL、Key 及失效方式待該模組開發時確認，使用前更新其規範，不阻擋共用連線層準備。
-
-### 限流原子計數與 Key 細節
-
-**背景**
-
-[accessRecords 資料規則] 已定義聚合與超限行為；共用 Client 的完成不代表限流 Middleware 已實作。
-
-**待決定問題**
-
-依已確認的全路由合併計數鍵與固定分鐘窗，確認實際 Redis Key、識別片段編碼、原子計數方式、TTL 與窗邊界處理，以及與保留路由資訊的超限紀錄串接細節。上限變數已確認，不能改回每路由各自擁有額度；`request_count` 的統計意義與首次值亦已確認，實作須依 [超限紀錄次數定義][request-count-rules]，僅保留具體原子更新與串接方式待確認。
-
-**決策結果**
-
-全路由合併計數、可調上限與各路由累計拒絕次數的紀錄語意已確認；原子計數、Key、TTL 與超限紀錄串接仍待確認，須於限流實作前同步對應技術規範與介面契約，不阻擋共用連線層準備。
 
 ## 關聯文件
 
@@ -190,7 +143,6 @@ TTL（Time To Live）是 Key 的有效期限。所有應用 Key 必須有到期�
 - [資料庫規範]：MySQL 啟動驗證與 Server 關閉總期限。
 - [共用規範]：API 回應、錯誤代碼與日期格式。
 - [測試規範]：Test Redis 與 Development 的 DB 隔離要求。
-- [accessRecords 資料規則]：限流聚合、門檻與超限紀錄責任。
 - [開發用 Docker Compose]：僅供核對現有 Redis 服務配置，不代表容器目前已啟動。
 - [Redis 目錄 README][redis-readme]：檔案分工、共用 Client 使用範例與錯誤處理。
 
@@ -199,10 +151,8 @@ TTL（Time To Live）是 Key 的有效期限。所有應用 Key 必須有到期�
 [資料庫規範]: ./database.md
 [共用規範]: ../../../docs/project/conventions.md
 [測試規範]: ../../../docs/project/testing.md
-[accessRecords 資料規則]: ../../../docs/modules/accessRecords/data-rules.md
 [開發用 Docker Compose]: ../../../docker-compose.dev.yml
-[rate-limit-environment]: ../../../docs/project/environments.md#api-限流上限
-[request-count-rules]: ../../../docs/modules/accessRecords/data-rules.md#超限紀錄次數定義
+[rate-limit-environment]: ../../../docs/project/environments.md
 [redis-readme]: ../src/infrastructure/redis/README.md
 [redis-client]: ../src/infrastructure/redis/client.ts
 [redis-errors]: ../src/infrastructure/redis/errors.ts
