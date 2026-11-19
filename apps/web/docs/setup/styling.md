@@ -2,7 +2,7 @@
 
 > 說明 `apps/web` 的 Tailwind CSS 與 PostCSS 接線、全域樣式入口及樣式層級，讓前端頁面共用相同的樣式建置方式。
 >
-> **文件狀態：已核准。**
+**文件狀態：草稿。** 2026-11-19 依已確認的 Web 清洗決策整理，待核准；既有未決事項維持未決。
 
 ## 適用範圍
 
@@ -20,7 +20,7 @@
 
 ## 全域樣式
 
-既有範本的全域樣式放在 `@layer base`，保留目前宣告的字型、色彩與版面值。Tailwind utility 所在的 `utilities` layer 優先於 `base`，讓頁面的 `className` 可以覆寫基礎樣式。
+全域基礎樣式放在 `@layer base`，只保留字型與 `color-scheme: light`。已移除深色根背景，以及 main、section、h1、p 與 .eyebrow 的展示專用排版；各頁自行宣告尺寸、間距與置中方式。Tailwind utility 所在的 `utilities` layer 優先於 `base`，讓頁面的 `className` 可以覆寫基礎樣式。
 
 此接線包含 Tailwind Preflight 的基礎重設；新增頁面時，依[前端元件規範]使用 Tailwind utility 定義外觀。
 
@@ -30,7 +30,7 @@ RWD 樣式入口也集中在 `globals.css`：以 `@theme` 新增 `xs`，並以 `
 
 ## 全域配色
 
-依工程師提供的「系統樣式設定檔.png」配色，在 `globals.css` 的 `@theme static` 集中定義色彩。`static` 讓色彩變數即使尚未用於 class，也會輸出至全域 CSS；目前只提供色彩設定，未更換既有頁面背景與文字色。
+依工程師提供的「系統樣式設定檔.png」配色，在 `globals.css` 的 `@theme static` 集中定義色彩。`static` 讓色彩變數即使尚未用於 class，也會輸出至全域 CSS；保留既有語意色彩；Root Layout 使用 page／text-primary 提供淺色背景與文字色。
 
 ### 品牌色階
 
@@ -67,7 +67,7 @@ RWD 樣式入口也集中在 `globals.css`：以 `@theme` 新增 `xs`，並以 `
 | `danger-pressed` | `danger` 70% 與黑色 30% 混色 | 危險操作按鈕 Pressed |
 | `info` | `#406E86` | 資訊文字 |
 
-使用時加上 Tailwind 的屬性前綴，例如 `bg-primary`、`hover:bg-primary-hover`、`text-ink`、`border-input-border`、`bg-success-bg text-success`。原生 CSS 也可讀取 `var(--color-primary)`。狀態色只定義視覺用途，不決定案件狀態或業務行為。
+使用時加上 Tailwind 的屬性前綴，例如 `bg-primary`、`hover:bg-primary-hover`、`text-ink`、`border-input-border`、`bg-success-bg text-success`。原生 CSS 也可讀取 `var(--color-primary)`。狀態色只定義視覺用途，不決定項目狀態或業務行為。
 
 ### 共用元件狀態
 

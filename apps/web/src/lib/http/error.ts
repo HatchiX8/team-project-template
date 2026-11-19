@@ -9,11 +9,7 @@ import type { ApiFailure } from "@/types/api";
 // api：有合法失敗外層；network：未取得 HTTP 回應；canceled：主動取消；
 // invalid-response：取得回應但外層格式不符；unknown：其他例外或錯誤路徑。
 export type HttpErrorKind =
-  | "api"
-  | "network"
-  | "canceled"
-  | "invalid-response"
-  | "unknown";
+  "api" | "network" | "canceled" | "invalid-response" | "unknown";
 
 // code 保留後端業務碼，沒有可用代碼時為 UNKNOWN；status 沒取得時不假造狀態碼。
 // message 留作錯誤資訊，畫面仍應依 code 取得語系文字，不直接依賴此字串。
@@ -58,7 +54,7 @@ export function isApiFailure(value: unknown): value is ApiFailure {
 }
 
 // 將任意 rejection 收斂成 HttpError；不保留可能夾帶憑證的原始 request/config。
-export function toHttpError(error: unknown, responseBody?: unknown): HttpError {
+export function toHttpError(error: unknown): HttpError {
   if (error instanceof HttpError) {
     // 已在路徑檢查或回應拆封時建立的錯誤，保留原本的分類與狀態。
     return error;
@@ -71,7 +67,7 @@ export function toHttpError(error: unknown, responseBody?: unknown): HttpError {
 
   if (axios.isAxiosError<unknown>(error)) {
     const status = error.response?.status;
-    const body = responseBody ?? error.response?.data;
+    const body = error.response?.data;
 
     if (isApiFailure(body)) {
       // 有合法 API 外層時，優先保留後端代碼，包含 401、403、404 等失敗回應。

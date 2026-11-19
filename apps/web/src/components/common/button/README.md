@@ -1,8 +1,10 @@
 # Button
 
+**文件狀態：已核准。** 依工程師本次確認，核准必要的說明與範例修正；元件驗收狀態不變。
+
 提供一般操作按鈕的外觀、props 與使用方式，適用於 `@/components/common/button`。
 
-> 本文件移置原共用目錄的元件說明，不變更既有核准與驗收狀態。
+> 本文件移置原共用目錄的元件說明，本輪說明與範例修正已由工程師確認；元件驗收狀態不因此改變。
 
 ## 使用說明
 
@@ -26,7 +28,7 @@ import { Button } from "@/components/common/button";
 </Button>;
 ```
 
-元件不讀取 Redux 或 API，也不內建 loading 狀態。可由 Server 或 Client Component 引用；事件處理函式必須由 Client Component 提供。元件輸出原生 `button`，僅用於操作；頁面導航應使用連結，不以按鈕取代連結語意。首頁中的側邊選單外觀僅供視覺比較，未接導航。
+元件不讀取 Redux 或 API，也不內建 loading 狀態。可由 Server 或 Client Component 引用；事件處理函式必須由 Client Component 提供。元件輸出原生 `button`，僅用於操作；頁面導航應使用連結，不以按鈕取代連結語意。/examples 中的側邊選單外觀僅供視覺比較，未接導航。
 
 `variant="danger"` 使用紅色實心背景，不沿用綠色漸層；Normal、Hover、Pressed 分別引用[全域樣式]的 `danger`、`danger-hover`、`danger-pressed`。兩種 variant 都保留鍵盤焦點及共用停用外觀；停用時不套用 Hover／Pressed。
 

@@ -1,8 +1,10 @@
 # Input
 
+**文件狀態：已核准。** 依工程師本次確認，核准必要的說明與範例修正；元件驗收狀態不變。
+
 說明 `@/components/common/input` 的 `TextInput`、`SelectInput` 與 `DateInput`，供表單使用端選擇。
 
-> 本文件移置原共用目錄的元件說明，不變更既有核准與驗收狀態。
+> 本文件移置原共用目錄的元件說明，本輪說明與範例修正已由工程師確認；元件驗收狀態不因此改變。
 
 ## 使用說明
 
@@ -32,8 +34,8 @@ import { DateInput, SelectInput, TextInput } from "@/components/common/input";
   />
   <p id="name-message">{nameError ?? t("nameHint")}</p>
 
-  <SelectInput aria-label={t("project")} value={projectId} onChange={handleProject}>
-    <option value="">{t("selectProject")}</option>
+  <SelectInput aria-label={t("category")} value={categoryId} onChange={handleCategory}>
+    <option value="">{t("selectCategory")}</option>
   </SelectInput>
 
   <DateInput aria-label={t("startDate")} value={startDate} onChange={handleStart} />

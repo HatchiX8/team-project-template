@@ -2,11 +2,11 @@
 
 > 定義 `apps/web` 各類元件的位置與責任、區塊移動的條件、樣式與動畫的使用方式，讓元件可以重用且責任清楚。
 >
-> **文件狀態：已核准。**
+**文件狀態：草稿。** 2026-11-19 依已確認的 Web 清洗決策整理，待核准；既有未決事項維持未決。
 
 ## 適用範圍
 
-適用於 `apps/web/src` 下的 React 元件，包含 `components/`、`features/` 與 `app/` 下的頁面及頁面區塊。資料夾責任見[前端架構](./architecture.md)；元件內的狀態放置見[前端狀態管理](./state-management.md)。
+適用於 `apps/web/src` 下的 React 元件，包含 `components/`、`features/` 與 `app/` 下的頁面及頁面區塊。資料夾責任見[前端架構]；元件內的狀態放置見[前端狀態管理]。
 
 ## 元件分類
 
@@ -14,11 +14,11 @@
 | ------------ | -------------------------------- | ----------------------------------------------------------------- |
 | 共用 UI 元件 | `components/common`              | 不含商業語意的基礎元件，例如 Button、Input、Dialog、Table         |
 | 共用版面元件 | `components/layout`              | 跨頁面使用的版面，例如 Header、Sidebar、Page Container            |
-| Feature 區塊 | `features/<featureName>`         | 被 2 個以上 Page 共用的區塊，依功能建立資料夾，例如回報單狀態標籤 |
+| Feature 區塊 | `features/<featureName>`         | 被 2 個以上 Page 共用的區塊，依功能建立資料夾，例如項目狀態標籤 |
 | 頁面區塊     | `app/<route>/_block/<blockName>` | 只被 1 個 Page 使用的區塊                                         |
 | 頁面元件     | `app/**/page.tsx`                | 組裝頁面區塊、Feature 區塊與共用元件                              |
 
-頁面區塊的內部結構見[前端架構](./architecture.md#頁面區塊)。
+頁面區塊的內部結構見[前端架構][前端架構-1]。
 
 各類元件可以使用的資料來源：
 
@@ -26,11 +26,11 @@
 | ------------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | 共用 UI 元件 | 禁止     | 禁止                                                                                                                                   |
 | 共用版面元件 | 禁止     | 可以，例如 Header 讀取目前登入者資訊                                                                                                   |
-| Feature 區塊 | 可以     | 可以讀取 `src/store`；禁止直接讀寫 Page 的 `_store`，由 Page 或頁面區塊透過 props 傳入，見[前端架構](./architecture.md#redux-定義位置) |
+| Feature 區塊 | 可以     | 可以讀取 `src/store`；禁止直接讀寫 Page 的 `_store`，由 Page 或頁面區塊透過 props 傳入，見[前端架構][前端架構-2] |
 | 頁面區塊     | 可以     | 可以                                                                                                                                   |
 | 頁面元件     | 可以     | 可以                                                                                                                                   |
 
-呼叫 API 一律透過共用 axios，見[前端狀態管理](./state-management.md)。
+呼叫 API 一律透過共用 axios，見[前端狀態管理]。
 
 ## 規則
 
@@ -46,18 +46,18 @@
 
 **說明**
 
-共用元件不依賴特定資料來源，同一個元件才能用在回報單、專案、人員等不同列表。
+共用元件不依賴特定資料來源，同一個元件才能用在項目、分類、人員等不同列表。
 
 **範例**
 
 ```tsx
 // 正確：資料由頁面取得後傳入
-<Table data={reports} />;
+<Table data={items} />;
 
-// 錯誤：Table 自己呼叫回報單 API，只能用在回報單
+// 錯誤：Table 自己呼叫項目 API，只能用在項目
 function Table() {
   useEffect(() => {
-    http.get("/reports");
+    http.get("/items");
   }, []);
 }
 ```
@@ -68,13 +68,13 @@ function Table() {
 
 區塊只被 1 個 Page 使用時，放在該 Page 的 `_block/<blockName>`；第 2 個 Page 也需要使用時，必須移到 `features`。含商業語意的區塊禁止放入 `components/common`。
 
-Feature 之間禁止互相引用，包含對方的 `index.tsx`。2 個以上 Feature 需要相同的畫面時，必須將外觀拆成不含商業語意的元件放在 `components/common`，商業對照放在 `src/config`，見[前端架構：Feature 之間的引用](./architecture.md#feature-之間的引用)。
+Feature 之間禁止互相引用，包含對方的 `index.tsx`。2 個以上 Feature 需要相同的畫面時，必須將外觀拆成不含商業語意的元件放在 `components/common`，商業對照放在 `src/config`，見[前端架構：Feature 之間的引用]。
 
 **說明**
 
-門檻以 Page 計算。`features` 依區塊本身的功能建立資料夾，不論使用它的 Page 屬於哪個模組。例如回報單狀態標籤同時用在回報單列表頁與詳情頁，因此移到 `features`；它顯示的是回報單狀態，含商業語意，所以不放 `components/common`。`components/common` 只放 Button、Input 這類不含商業語意的基礎元件，見[前端架構](./architecture.md#檔案放置原則)。
+門檻以 Page 計算。`features` 依區塊本身的功能建立資料夾，不論使用它的 Page 屬於哪個模組。例如項目狀態標籤同時用在項目列表頁與詳情頁，因此移到 `features`；它顯示的是項目狀態，含商業語意，所以不放 `components/common`。`components/common` 只放 Button、Input 這類不含商業語意的基礎元件，見[前端架構][前端架構-3]。
 
-若其他 Feature 也需要顯示回報單狀態，不引用回報單狀態標籤所在的 Feature：標籤外觀做成 `components/common` 的元件，只接收顏色與文字，不知道回報單的存在；「回報單狀態對應的顏色與文字」放在 `config/reportStatus.ts`，由各 Feature 讀取後傳入。
+若其他 Feature 也需要顯示項目狀態，不引用項目狀態標籤所在的 Feature：標籤外觀做成 `components/common` 的元件，只接收顏色與文字，不知道項目的存在；「項目狀態對應的顏色與文字」放在 `config/itemStatus.ts`，由各 Feature 讀取後傳入。
 
 ### 樣式
 
@@ -103,12 +103,12 @@ RWD 設計方式、尺寸與切換條件集中於[前端 RWD 設計規範]；新
 
 ### 動畫
 
-- framer-motion 只用於頁面轉換動畫，並且只在有需求時使用，依[技術選用](../../../docs/project/architecture.md#技術選用)。
+- framer-motion 保留為選用依賴，目前沒有使用端，本輪不新增動畫。後續接入時只用於頁面轉換動畫，並且只在有需求時使用，依[技術選用]。
 - 頁面轉換以外的動畫（例如按鈕、彈窗）不使用 framer-motion。
 
 ### 畫面文字
 
-元件中的畫面文字禁止直接寫死，必須從語系檔讀取，見[前端語系](./localization.md)。
+元件中的畫面文字禁止直接寫死，必須從語系檔讀取，見[前端語系]。
 
 ## 共用操作回饋
 
@@ -146,13 +146,21 @@ RWD 設計方式、尺寸與切換條件集中於[前端 RWD 設計規範]；新
 
 - [共用 UI 元件目錄]：可引用元件、搜尋關鍵字與維護流程。
 - [前端 RWD 設計規範]：設計基準、版面切換條件與手機情境的待確認範圍。
-- [前端架構](./architecture.md)
-- [前端狀態管理](./state-management.md)
-- [前端語系](./localization.md)
-- [系統架構：技術選用](../../../docs/project/architecture.md#技術選用)
+- [前端架構]
+- [前端狀態管理]
+- [前端語系]
+- [系統架構：技術選用][技術選用]
 
 [共用 UI 元件目錄]: ../src/components/common/README.md
 [前端 RWD 設計規範]: ./responsive-design.md
 [前端語系]: ./localization.md
 [feedback-error-messages]: ./localization.md#錯誤訊息
 [feedback-data-refresh]: ./state-management.md#後端資料的取得
+
+[前端架構]: ./architecture.md
+[前端狀態管理]: ./state-management.md
+[前端架構-1]: ./architecture.md#頁面區塊
+[前端架構-2]: ./architecture.md#redux-定義位置
+[前端架構：Feature 之間的引用]: ./architecture.md#feature-之間的引用
+[前端架構-3]: ./architecture.md#檔案放置原則
+[技術選用]: ../../../docs/project/architecture.md#技術選用

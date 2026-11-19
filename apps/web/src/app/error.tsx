@@ -14,10 +14,19 @@ export default function RouteError({ retry }: RouteErrorProps) {
   const t = useTranslations("routeStatus.error");
 
   return (
-    <main data-standalone-page className="bg-page text-text-primary">
-      <section aria-labelledby="route-error-title">
+    <main
+      data-standalone-page
+      className="grid min-h-screen place-items-center bg-page p-8 text-text-primary mobile:p-4"
+    >
+      <section
+        className="w-full max-w-2xl space-y-4"
+        aria-labelledby="route-error-title"
+      >
         <div role="alert">
-          <h1 id="route-error-title" className="text-3xl font-semibold text-primary">
+          <h1
+            id="route-error-title"
+            className="text-3xl font-semibold text-primary"
+          >
             {t("title")}
           </h1>
           <p className="text-text-secondary">{t("description")}</p>

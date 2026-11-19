@@ -2,7 +2,7 @@
 
 > 說明 Web 規範、開發設定與共用能力接線、排錯文件的位置與建議閱讀順序。
 >
-> **文件狀態：已核准。** 2026-11-19 工程師於本聊天確認修改建議並指示執行清洗，核准本輪修訂；原有未決事項維持未決。核准不代表實作驗證完成或授權操作資料庫。
+**文件狀態：草稿。** 2026-11-19 依已確認的 Web 清洗決策整理，待核准；既有未決事項維持未決。
 
 ## 適用範圍
 
@@ -62,7 +62,7 @@
 - [HTTP Client：登入契約缺口]：登入／換票契約及目前 401 處理邊界。
 - 各接線文件的「目前邊界」或對應章節：已接入的共用能力與尚未加入的功能。
 
-此處只導向原始說明，不把文件中的規劃視為已實作，也不以本次目錄整理變更核准狀態。
+此處只導向原始說明，不把文件中的規劃視為已實作，本輪文件已依工程師要求改為草稿。
 
 ## 關聯文件
 
@@ -90,3 +90,14 @@
 [前端建置排錯]: ./troubleshooting/build.md
 [前端測試：目前限制]: ./testing.md#目前限制
 [HTTP Client：登入契約缺口]: ./setup/http-client.md#登入與換票擴充
+
+## 本輪 Web 清洗結果
+
+首頁已精簡，元件展示移至 /examples；/page-template 與 `/page-template/[id]` 保持空白。Feature 與 Block 範本補上本機資料、api 型別及純呈現元件，不新增 Server API。
+
+HTTP 清除檔案傳輸能力，保留 JSON、授權、錯誤及取消。framer-motion 保留但未使用。全域保留語意色彩與淺色設定，展示排版由頁面負責。畫面文字使用 next-intl，僅提供 zh-TW。apps/web/ 內既有 Markdown 全部改為草稿；已確認決策及原有未決事項仍保留。
+
+範本複製與分層見 [Feature 範例] 與 [Block 範例]。範例資料只供教學，不能作為真實登入或人員 API 的替代。
+
+[Feature 範例]: ../src/features/module-template/README.md
+[Block 範例]: ../src/app/page-template/_block/block-template/README.md

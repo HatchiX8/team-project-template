@@ -19,27 +19,11 @@ type RetriableRequestConfig = InternalAxiosRequestConfig & {
 // access 有效但帳號不可登；換票沒有幫助，要回到登入流程重新判斷。
 const ACCOUNT_REJECTED_CODES = new Set(["ACCOUNT_DISABLED"]);
 
-async function readBlobError(blob: unknown): Promise<unknown> {
-  if (
-    !(blob instanceof Blob) ||
-    !/^application\/json(?:\s*;|$)/iu.test(blob.type)
-  ) {
-    return undefined;
-  }
-
-  try {
-    return JSON.parse(await blob.text());
-  } catch {
-    return undefined;
-  }
-}
-
-// 檔案請求保留 Blob 與標頭，JSON 請求沿用共用外層檢查。
-async function unwrapResponse(
+// JSON 回應依共用外層格式拆封。
+function unwrapResponse(
   response: AxiosResponse<unknown>,
-): Promise<AxiosResponse<unknown>> {
-  const isDownload = response.config.responseType === "blob";
-  const body = isDownload ? await readBlobError(response.data) : response.data;
+): AxiosResponse<unknown> {
+  const body = response.data;
 
   // 即使後端誤以 2xx 傳回 success:false，也不把失敗內容交給畫面當成成功資料。
   if (isApiFailure(body)) {
@@ -49,8 +33,6 @@ async function unwrapResponse(
       kind: "api",
     });
   }
-
-  if (isDownload) return response;
 
   // data 可以為 null，但必須實際存在；HTML 錯誤頁或缺欄位的 JSON 不會通過。
   // 此處只驗外層，不驗證各功能自己的 data 欄位結構。
@@ -78,7 +60,7 @@ export function registerHttpInterceptors(client: AxiosInstance): void {
   client.interceptors.request.use((config) => {
     const url = config.url ?? "";
 
-    // 只接受 /reports 這類路徑，拒絕完整網址、//host、反斜線與 URL fragment。
+    // 只接受 /users 這類路徑，拒絕完整網址、//host、反斜線與 URL fragment。
     if (!/^\/(?!\/)/u.test(url) || /[\\#]/u.test(url)) {
       throw new HttpError("API 路徑必須以單一 / 開頭", { kind: "unknown" });
     }
@@ -101,11 +83,7 @@ export function registerHttpInterceptors(client: AxiosInstance): void {
   client.interceptors.response.use(unwrapResponse, async (error: unknown) => {
     const axiosError = axios.isAxiosError<unknown>(error) ? error : undefined;
     const config: RetriableRequestConfig | undefined = axiosError?.config;
-    const body =
-      config?.responseType === "blob"
-        ? await readBlobError(axiosError?.response?.data)
-        : undefined;
-    const httpError = toHttpError(error, body);
+    const httpError = toHttpError(error);
     const handlers = getHttpAuthHandlers();
 
     if (!handlers || !config) throw httpError;

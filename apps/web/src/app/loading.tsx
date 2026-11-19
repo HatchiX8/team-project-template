@@ -5,8 +5,13 @@ export default function Loading() {
   const t = useTranslations("routeStatus.loading");
 
   return (
-    <main className="bg-page text-text-primary">
-      <section role="status" aria-live="polite" aria-atomic="true">
+    <main className="grid min-h-screen place-items-center bg-page p-8 text-text-primary mobile:p-4">
+      <section
+        className="w-full max-w-2xl space-y-4"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
         <h1 className="text-3xl font-semibold text-primary">{t("title")}</h1>
         <p className="text-text-secondary">{t("description")}</p>
       </section>

@@ -1,5 +1,7 @@
 # Features
 
+**文件狀態：草稿。** 2026-11-19 依已確認的 Web 清洗決策整理，待核准；既有未決事項維持未決。
+
 放置被 2 個以上 Page 共用的區塊，依區塊本身的功能建立資料夾，不依 `docs/modules` 的模組劃分。每個 Feature 比照 `module-template` 的結構：
 
 ```text
@@ -15,4 +17,8 @@ features/<featureName>/
 - Feature 內禁止放 Redux 定義。Feature 可以讀取 `src/store`；Page 的 `_store` 由 Page 或頁面區塊讀取後，透過 props 傳入。
 - API 呼叫必須透過 `src/lib` 的共用 axios，呼叫函式放在本 Feature 的 `api/`；多個 Feature 呼叫相同 API 時，各自撰寫。
 
-詳細規則見[前端架構](../../docs/architecture.md)、[前端元件規範](../../docs/components.md)與[前端狀態管理](../../docs/state-management.md)。
+詳細規則見[前端架構]、[前端元件規範]與[前端狀態管理]。
+
+[前端架構]: ../../docs/architecture.md
+[前端元件規範]: ../../docs/components.md
+[前端狀態管理]: ../../docs/state-management.md

@@ -14,24 +14,15 @@
     "eyebrow": "TEAM PROJECT TEMPLATE",
     "title": "replace-me-team-project",
     "ready": "Next.js 前端已準備完成。",
-    "buttonPreview": {
-      "title": "共用按鈕預覽",
-      "description": "青綠底色搭配左上方柔和亮面，保留設計稿中的細緻層次。",
-      "sidebar": "側邊選單外觀",
-      "actions": "操作按鈕外觀",
-      "create": "新增資料",
-      "save": "儲存變更",
-      "disabled": "暫不可操作",
-      "hint": "可移入滑鼠、按住按鈕或使用 Tab 查看狀態；此區僅展示外觀，不執行資料操作。",
-      "item": "範例選項"
-    }
+    "navigation": "專案入口",
+    "examples": "元件與模組範例",
+    "maintenance": "人員管理"
   },
   "routeStatus": {
     "loading": {
       "title": "載入中",
       "description": "正在載入頁面，請稍候。"
     },
-    "authChecking": "正在確認登入狀態…",
     "error": {
       "title": "頁面暫時無法顯示",
       "description": "載入頁面時發生錯誤，請再試一次。",
@@ -108,5 +99,48 @@
     "deleteDescription": "確定要刪除此筆資料嗎？",
     "success": "操作成功",
     "notifications": "操作通知"
+  },
+  "examples": {
+    "eyebrow": "COMPONENT EXAMPLES",
+    "title": "元件與模組範例",
+    "ready": "此頁展示通用元件與本機資料範例，不執行真實業務操作。",
+    "back": "回首頁",
+    "buttonPreview": {
+      "title": "共用按鈕預覽",
+      "description": "青綠底色搭配左上方柔和亮面，保留設計稿中的細緻層次。",
+      "sidebar": "側邊選單外觀",
+      "actions": "操作按鈕外觀",
+      "create": "新增資料",
+      "save": "儲存變更",
+      "disabled": "暫不可操作",
+      "hint": "可移入滑鼠、按住按鈕或使用 Tab 查看狀態；此區僅展示外觀，不執行資料操作。",
+      "item": "範例選項"
+    },
+    "inputs": {
+      "normal": "一般狀態",
+      "invalid": "錯誤狀態",
+      "disabled": "停用狀態",
+      "select": "下拉選單",
+      "optionA": "選項 A",
+      "optionB": "選項 B",
+      "date": "示例日期",
+      "disabledDate": "停用日期"
+    }
+  },
+  "moduleTemplate": {
+    "title": "Feature 分層範例",
+    "notice": "以下為本機示例資料，不是 Server API 或人員資料；重新載入只讀取本機資料。",
+    "loading": "讀取示例中…",
+    "failed": "示例讀取失敗，請重新載入。",
+    "reload": "重新載入示例",
+    "items": {
+      "first": "示例項目 A",
+      "second": "示例項目 B"
+    }
+  },
+  "blockTemplate": {
+    "title": "Block 分層範例",
+    "notice": "本機結構示例，不連線後端或使用真實資料。",
+    "summary": "本機示例共 {count} 筆。"
   }
 }
