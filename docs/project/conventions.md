@@ -2,7 +2,7 @@
 
 > 定義 共用專案範本 Web 與 Server 共用的 API 回應、錯誤、日期時間、分頁、Log 與前端儲存規則，讓各模組實作一致。
 >
-> **文件狀態：已核准。** 2026-11-19 工程師於本聊天確認修改建議並指示執行清洗，核准本輪修訂；原有未決事項維持未決。核准不代表實作驗證完成或授權操作資料庫。
+**文件狀態：草稿。** 2026-11-19 依工程師要求重新整理，待核准；既有決策與未決事項維持原意。
 
 ## 適用範圍
 
@@ -10,7 +10,7 @@
 
 ## API 回應格式
 
-所有 API 回應統一使用外層結構包裝，以 `success` 區分成功與失敗。
+業務 API 回應統一使用外層結構包裝，以 `success` 區分成功與失敗。健康檢查 GET /health 為既有例外，直接回傳 `{ "status": "ok" }`，依 [API 入口]。
 
 - 成功：
 
@@ -27,8 +27,8 @@
 {
   "success": false,
   "error": {
-    "code": "CASE_NOT_FOUND",
-    "message": "找不到回報單"
+    "code": "USER_NOT_FOUND",
+    "message": "找不到人員"
   }
 }
 ```
@@ -173,3 +173,5 @@ Server 使用 `zod` 驗證 `params`、`query` 與 `body`。技術選用原因見
 [validation-technology]: ./architecture.md#技術選用
 [後端請求資料驗證]: #後端請求資料驗證
 [專案概覽]: ./overview.md
+
+[API 入口]: ../api-contracts/README.md
