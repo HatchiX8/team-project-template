@@ -4,7 +4,6 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import "@/config/globals.css";
 
-import { AppShell } from "@/components/layout/app-shell";
 import { StoreProvider } from "@/store/provider";
 import { ToastHost } from "@/components/layout/toast-host";
 
@@ -26,7 +25,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
         {/* 從 Server 設定繼承 locale 與 messages，供 Client Component 使用。 */}
         <NextIntlClientProvider>
           <StoreProvider>
-            <AppShell>{children}</AppShell>
+            {children}
             <ToastHost />
           </StoreProvider>
         </NextIntlClientProvider>

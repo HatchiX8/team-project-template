@@ -17,11 +17,7 @@ type RetriableRequestConfig = InternalAxiosRequestConfig & {
 };
 
 // access 有效但帳號不可登；換票沒有幫助，要回到登入流程重新判斷。
-const ACCOUNT_REJECTED_CODES = new Set([
-  "ACCOUNT_DISABLED",
-  "ACCOUNT_UNBOUND",
-  "COMPANY_INACTIVE",
-]);
+const ACCOUNT_REJECTED_CODES = new Set(["ACCOUNT_DISABLED"]);
 
 async function readBlobError(blob: unknown): Promise<unknown> {
   if (
@@ -94,7 +90,8 @@ export function registerHttpInterceptors(client: AxiosInstance): void {
     }
 
     const accessToken = getHttpAuthHandlers()?.getAccessToken();
-    if (accessToken) config.headers.set("Authorization", `Bearer ${accessToken}`);
+    if (accessToken)
+      config.headers.set("Authorization", `Bearer ${accessToken}`);
 
     return config;
   });
@@ -113,7 +110,7 @@ export function registerHttpInterceptors(client: AxiosInstance): void {
 
     if (!handlers || !config) throw httpError;
 
-    // 登入與綁定 API 也有這些錯誤碼，但不帶 access，由各頁面自行處理。
+    // 只處理帶 Bearer 的帳號失效；未來登入流程由使用端自行接入。
     if (
       ACCOUNT_REJECTED_CODES.has(httpError.code) &&
       config.headers.has("Authorization")
@@ -141,7 +138,10 @@ export function registerHttpInterceptors(client: AxiosInstance): void {
       handlers.onAuthFailed();
       throw httpError;
     }
-    const retryConfig: RetriableRequestConfig = { ...config, authRetried: true };
+    const retryConfig: RetriableRequestConfig = {
+      ...config,
+      authRetried: true,
+    };
     return client.request(retryConfig);
   });
 }

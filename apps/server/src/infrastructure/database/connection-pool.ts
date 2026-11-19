@@ -34,7 +34,7 @@ export function createConnectionPool(
     );
   }
   const user = decodeURIComponent(url.username);
-  if (["root", "ocs_migrator"].includes(user.toLowerCase())) {
+  if (["root", "project_migrator"].includes(user.toLowerCase())) {
     throw new Error("Server 必須使用應用帳號");
   }
   const pool = createPool({

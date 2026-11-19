@@ -17,7 +17,8 @@ export default async function HomePage() {
       </section>
       <section
         aria-labelledby="button-preview-title"
-        className="w-full max-w-5xl rounded-2xl border border-border bg-surface p-8 max-md:p-5">
+        className="w-full max-w-5xl rounded-2xl border border-border bg-surface p-8 max-md:p-5"
+      >
         <h2 id="button-preview-title" className="text-2xl font-semibold">
           {t("buttonPreview.title")}
         </h2>
@@ -32,8 +33,9 @@ export default async function HomePage() {
             </p>
             <Button
               icon={<LuFileText />}
-              className="w-full justify-start gap-5">
-              {t("buttonPreview.report")}
+              className="w-full justify-start gap-5"
+            >
+              {t("buttonPreview.item")}
             </Button>
           </div>
           <div className="flex flex-col items-start gap-5">

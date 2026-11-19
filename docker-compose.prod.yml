@@ -5,7 +5,7 @@
 # Compose 代換 ${MYSQL_PASSWORD}、${SSL_DOMAIN} 時，
 # 本機 Compose v5 不支援頂層 env_file。請一併指定：
 #   --env-file apps/server/.env.production --env-file apps/web/.env.production
-# 各服務的 env_file 才灌進容器。SSL_DOMAIN 須與 APP_BASE_URL 的 host、申請憑證時的網域相同。
+# 各服務的 env_file 才灌進容器。SSL_DOMAIN 須與憑證及新專案網域相同。
 
 services:
   nginx:
@@ -46,7 +46,7 @@ services:
           "CMD",
           "node",
           "-e",
-          "fetch('http://127.0.0.1:3000/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+          "fetch('http://127.0.0.1:3000/').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
         ]
       interval: 30s
       timeout: 10s
@@ -64,14 +64,10 @@ services:
       NODE_ENV: production
       TZ: Asia/Taipei
       PORT: "3001"
-      UPLOAD_DIR: /data/uploads
       LOG_DIR: /data/logs
     volumes:
       - type: bind
-        source: C:/ocs-data/uploads
-        target: /data/uploads
-      - type: bind
-        source: C:/ocs-data/logs
+        source: C:/team-project-data/logs
         target: /data/logs
     labels:
       autoheal: "true"
@@ -90,16 +86,14 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
-      redis:
-        condition: service_healthy
 
   mysql:
     image: mysql:8.4
     restart: unless-stopped
     environment:
       TZ: Asia/Taipei
-      MYSQL_DATABASE: official_customer_service
-      MYSQL_USER: official_customer_service
+      MYSQL_DATABASE: replace_me_team_project
+      MYSQL_USER: replace_me_team_project
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?apps/server/.env.production 缺少 MYSQL_PASSWORD}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?apps/server/.env.production 缺少 MYSQL_ROOT_PASSWORD}
     command: ["--default-time-zone=+08:00"]
@@ -115,6 +109,7 @@ services:
       start_period: 60s
 
   redis:
+    profiles: ["redis"]
     image: redis:8
     restart: unless-stopped
     environment:

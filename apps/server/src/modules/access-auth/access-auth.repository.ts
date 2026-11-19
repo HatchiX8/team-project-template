@@ -7,8 +7,6 @@ export function findAccessUser(id: string) {
       id: true,
       roleId: true,
       status: true,
-      companyId: true,
-      company: { select: { status: true } },
     },
   });
 }

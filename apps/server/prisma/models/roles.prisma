@@ -1,4 +1,4 @@
-/// 角色與權限定義
+/// 通用角色：僅 admin／user；初始化由新專案處理。
 model Role {
   /// 角色唯一識別碼
   id         String    @id @db.VarChar(30)

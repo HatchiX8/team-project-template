@@ -1,53 +1,20 @@
-/// 使用者帳號狀態：停用／啟用
 enum UserStatus {
   disabled
   active
 }
 
-/// 系統使用者／人員
+/// 通用帳號；登入與初始化由新專案接入。
 model User {
-  /// 使用者唯一識別碼
   id         String     @id @db.Char(36)
-  /// LINE 使用者唯一識別碼
-  lineUserId String     @unique @map("line_user_id") @db.VarChar(64)
-  /// 所屬公司；可空＝未綁定或憑證輪替／撤銷後須重新綁定
-  companyId  String?    @map("company_id") @db.Char(36)
-  /// 使用者名稱
   name       String     @db.VarChar(100)
-  /// 帳號狀態
   status     UserStatus @default(active)
-  /// 所屬角色
   roleId     String     @map("role_id") @db.VarChar(30)
-  /// 建立者識別
   createId   String     @map("create_id") @db.Char(36)
-  /// 建立時間
   createTime DateTime   @default(now()) @map("create_time")
-  /// 最後更新者識別
   updateId   String?    @map("update_id") @db.Char(36)
-  /// 最後更新時間
   updateTime DateTime?  @map("update_time")
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
-  /// 關聯公司（companyId 為 null 時無歸屬）
-  company Company? @relation(fields: [companyId], references: [id])
-  /// 關聯角色
-  role    Role    @relation(fields: [roleId], references: [id])
-
-  /// 擔任負責人的專案
-  managedProjects   Project[]           @relation("ProjectManager")
-  /// 參與的專案成員列
-  projectMembers    ProjectMember[]
-  /// 作為回報人的回報單
-  projectReports         ProjectReport[] @relation("ProjectReportReporter")
-  /// 作為接單人的回報單
-  acceptedProjectReports ProjectReport[] @relation("ProjectReportAccepter")
-  /// 作為對象使用者的回報單操作紀錄
-  reportLogs             ReportLog[]
-  /// 登入紀錄
-  loginRecords           LoginRecord[]
-  /// refresh token 底帳
-  refreshTokens          RefreshToken[]
-
-  @@index([companyId])
   @@index([roleId])
   @@map("users")
 }

@@ -2,16 +2,10 @@ import cors from "cors";
 import express from "express";
 
 import {
-  accessRecordsRoutes,
-  analyticsRoutes,
   requireAuth,
   templateRoutes,
-  errorReportsRoutes,
-  requireRole,
+  maintenanceRoutes,
 } from "@/modules/index.js";
-import { unlinkRichMenu } from "@/infrastructure/line/messaging.js";
-import { createMaintenanceRoutes } from "@/modules/orgMaintenance/maintenance.route.js";
-import projectRoutes from "@/modules/projectManagement/project.route.js";
 import { apiNotFound, errorHandler } from "@/middlewares/error-handler.js";
 import { developmentRequestLogger } from "@/middlewares/development-request-logger.js";
 import { healthPath, healthResponse } from "@/shared/health.js";
@@ -31,19 +25,7 @@ export function createApp() {
   });
 
   app.use("/api/templates", templateRoutes);
-  app.use("/api/access-records", requireAuth, accessRecordsRoutes);
-  app.use("/api/error-reports", requireAuth, errorReportsRoutes);
-  app.use("/api/analytics", requireAuth, analyticsRoutes);
-  const maintenance = createMaintenanceRoutes(unlinkRichMenu);
-  app.use(
-    "/api/companies",
-    requireAuth,
-    requireRole("manager", "admin"),
-    maintenance.companies,
-  );
-  app.use("/api/users", requireAuth, requireRole("admin"), maintenance.users);
-  // 各端點開放角色不同，角色限制由 projectRoutes 內部套用。
-  app.use("/api/projects", requireAuth, projectRoutes);
+  app.use("/api/users", requireAuth, maintenanceRoutes);
   app.use("/api", apiNotFound);
   app.use(errorHandler);
 

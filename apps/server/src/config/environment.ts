@@ -2,12 +2,7 @@ import { fileURLToPath } from "node:url";
 
 import { config } from "dotenv";
 
-const requiredServerVariables = [
-  "DATABASE_URL",
-  "REDIS_URL",
-  "JWT_SECRET",
-  "TZ",
-] as const;
+const requiredServerVariables = ["DATABASE_URL", "JWT_SECRET", "TZ"] as const;
 
 export function requireEnvironmentVariables(names: readonly string[]): void {
   const missing = names.filter((name) => !process.env[name]?.trim());
@@ -23,16 +18,20 @@ export function loadEnvironment() {
   }
 
   // src/config 與 dist/config 均以 Server 根目錄定位，不依賴執行位置。
-  const envPath = fileURLToPath(new URL(`../../.env.${nodeEnv}`, import.meta.url));
+  const envPath = fileURLToPath(
+    new URL(`../../.env.${nodeEnv}`, import.meta.url),
+  );
   const result = config({ path: envPath, override: false, quiet: true });
-  if (result.error && (result.error as NodeJS.ErrnoException).code !== "ENOENT") {
+  if (
+    result.error &&
+    (result.error as NodeJS.ErrnoException).code !== "ENOENT"
+  ) {
     throw new Error("無法讀取 Server 環境檔");
   }
 
   process.env.NODE_ENV = nodeEnv;
   process.env.TZ ??= "Asia/Taipei";
   process.env.PORT ??= nodeEnv === "development" ? "9995" : "3001";
-  process.env.UPLOAD_DIR ??= "public";
   process.env.LOG_DIR ??= "logs";
   process.env.LOG_LEVEL ??= nodeEnv === "production" ? "info" : "debug";
 

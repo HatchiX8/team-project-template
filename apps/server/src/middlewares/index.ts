@@ -1,1 +1,2 @@
-export { PUBLIC_ROOT, createModuleUpload } from "@/middlewares/multer/index.js";
+export { requireRole } from "@/middlewares/require-role.js";
+export { apiNotFound, errorHandler } from "@/middlewares/error-handler.js";

@@ -2,7 +2,7 @@
 
 > 說明後端目錄與模組分工，幫助判斷程式應放在哪裡。
 >
-> **文件狀態：草稿。** 2026-11-18 依本聊天已確認的清洗決策修訂，待工程師核准。本文描述清洗後目標；程式、設定與資料庫尚未依本文變更。
+> **文件狀態：草稿。** 2026-11-19 補充本次模組 OpenAPI 組合邊界，待工程師核准。前版： 2026-11-19 工程師於本聊天確認修改建議並指示執行清洗，核准本輪修訂；原有未決事項維持未決。核准不代表實作驗證完成或授權操作資料庫。
 
 ## 用途與常用做法
 
@@ -46,6 +46,7 @@ Prisma Client 與資料庫連線放在 `infrastructure/database`；Prisma schema
 - `middlewares` → `shared`、`types`
 - `jobs` → `modules`、`infrastructure`、`shared`、`config`、`types`（作為背景工作的組合／觸發入口）
 - `scripts` → `infrastructure`、`shared`、`config`（作為手動執行的維運腳本入口）
+- OpenAPI 產生器可引用各模組的純描述檔（*.openapi.ts）進行彙整；這是本次指定模組化配置的工具組合例外，不得由此匯入 route、controller、service、repository 或啟動資料庫／外部服務。
 - `app.ts`、`index.ts` → 各資料夾（作為 HTTP 與程序啟動的組合入口）
 
 禁止的依賴：

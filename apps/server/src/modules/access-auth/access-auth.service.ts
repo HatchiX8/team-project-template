@@ -6,8 +6,6 @@ import type { AuthContext } from "@/types/index.js";
 
 export const accessDeniedMessages = {
   ACCOUNT_DISABLED: "帳號已停用，請聯絡系統管理員",
-  ACCOUNT_UNBOUND: "帳號尚未綁定公司，請重新綁定",
-  COMPANY_INACTIVE: "所屬公司目前無法使用，請聯絡系統管理員",
 } as const;
 
 type AccessDeniedCode = keyof typeof accessDeniedMessages;
@@ -40,8 +38,8 @@ export async function authorizeAccess(
   const user = await findAccessUser(userId);
   if (!user) throw new ApplicationError("unauthorized");
   if (user.status === "disabled") return "ACCOUNT_DISABLED";
-  if (user.companyId === null) return "ACCOUNT_UNBOUND";
-  if (user.company?.status !== "active") return "COMPANY_INACTIVE";
 
+  if (user.roleId !== "admin" && user.roleId !== "user")
+    throw new ApplicationError("forbidden");
   return { userId: user.id, roleId: user.roleId };
 }

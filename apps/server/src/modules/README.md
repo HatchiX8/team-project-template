@@ -1,6 +1,6 @@
 # Modules 規則
 
-> **文件狀態：草稿。** 2026-11-18 依本聊天已確認的清洗決策修訂，待工程師核准。本文描述清洗後目標；程式、設定與資料庫尚未依本文變更。
+> **文件狀態：草稿。** 2026-11-19 補充本次模組 OpenAPI 範本使用方式，待工程師核准。前版： 2026-11-19 工程師於本聊天確認修改建議並指示執行清洗，核准本輪修訂；原有未決事項維持未決。核准不代表實作驗證完成或授權操作資料庫。
 
 本文件依 `module-template` 整理，作為後端模組開發的共用規範。新模組應依此結構實作。
 
@@ -161,3 +161,14 @@ response.status(200).json({ data: result });
 
 [lineauth-middleware]: ../../../../docs/modules/access-auth/overview.md
 [roles-schema]: ../../../../docs/schemas/roles.md
+
+## 模組 OpenAPI 描述
+
+各模組以 <prefix>.openapi.ts 匯出 OpenApiModule，集中定義自己的 paths；引用本模組 schema／types 與 shared/openapi 工具，不引用其他模組、route、service 或資料庫。人員管理範例見 [人員描述]；可複製 [描述範本]。
+
+新增後在 [產生器] 明確 import 並加入 modules 陣列，再執行 npm run openapi:generate。此操作只註冊文件，不掛載 Express 路由；範本不自動發布。完整操作及限制見 [OpenAPI 說明]。
+
+[人員描述]: ./orgMaintenance/maintenance.openapi.ts
+[描述範本]: ./module-template/templat.openapi.ts
+[產生器]: ../scripts/generate-openapi.ts
+[OpenAPI 說明]: ../../../../openapi/README.md

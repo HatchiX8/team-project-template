@@ -14,10 +14,8 @@ import {
 type HeaderAccount = Readonly<{
   /** 姓名（users.name），不含公司。 */
   name: string;
-  /** 公司顯示名稱，與姓名組成「公司顯示名稱-姓名」。 */
-  companyName: string;
   roleLabel: string;
-  /** 自己的 LINE 頭像網址；未提供或載入失敗時顯示姓名首字。 */
+  /** 使用端提供的頭像網址；未提供或載入失敗時顯示姓名首字。 */
   pictureUrl?: string;
 }>;
 
@@ -61,9 +59,7 @@ export function Header({
     ? Math.max(0, Math.floor(unreadCount))
     : 0;
   const initial = Array.from(account.name.trim())[0];
-  const displayName = [account.companyName.trim(), account.name.trim()]
-    .filter(Boolean)
-    .join("-");
+  const displayName = account.name.trim();
   const showPicture =
     !!account.pictureUrl && account.pictureUrl !== failedPictureUrl;
 
