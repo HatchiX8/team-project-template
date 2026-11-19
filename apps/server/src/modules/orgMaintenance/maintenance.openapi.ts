@@ -1,5 +1,5 @@
 import { z } from "zod";
-import * as maintenance from "@/shared/org-maintenance-schemas.js";
+import * as maintenance from "@/modules/orgMaintenance/maintenance.schemas.js";
 import {
   content,
   operation,

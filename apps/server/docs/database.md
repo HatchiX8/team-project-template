@@ -2,7 +2,7 @@
 
 > 說明資料庫連線、Prisma 檔案位置、命名與所有資料表共用的基礎欄位。
 >
-> **文件狀態：已核准。** 2026-11-19 工程師於本聊天確認修改建議並指示執行清洗，核准本輪修訂；原有未決事項維持未決。核准不代表實作驗證完成或授權操作資料庫。
+**文件狀態：草稿。** 依本輪已確認的後端清洗決策更新，待核准；既有未決事項維持未決。
 
 ## 用途與常用做法
 
@@ -200,7 +200,7 @@ export default defineConfig({
 建立與更新語意：
 
 - 第一次建立列：必須寫入 `createId`；`createTime` 由 `@default(now())`（或等價）填入；`updateId` 與 `updateTime` 必須為 `null`。
-- `createId`／`updateId` 一般由 middleware 取得的 `user_id`（對應 `users.id`）寫入。無操作者屬罕見情境，改用專案約定的系統常數 UUID；常數名稱、值與維護處待實作時補上，本文件不臆造常數。
+- `createId`／`updateId` 一般由 middleware 取得的 `user_id`（對應 `users.id`）寫入。本範本沒有預設系統操作者，已移除無使用端的固定常數。未來背景工作若需填寫稽核欄位，須先依新專案確認系統身分，再加入對應設定；不以隨意 UUID 或假帳號代替。
 - 後續更新：寫入 `updateId`，並將 `updateTime` 設為當下本地時間。
 - 禁止對 `updateTime` 使用 Prisma `@updatedAt`（該屬性會在建立時一併填值，違反「首次建立時 `update_time` 為 null」）。
 - 時區策略：稽核欄位存進資料庫的時間語意依 [環境設定]（`Asia/Taipei`、MySQL `time_zone='+08:00'`）；本文件不重列環境細節。不以 UTC 正規化為本專案稽核欄位慣例。

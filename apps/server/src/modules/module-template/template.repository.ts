@@ -2,7 +2,7 @@ import type {
   CreateTemplateBody,
   TemplateItem,
   UpdateTemplateBody,
-} from "@/modules/module-template/templat.types.js";
+} from "@/modules/module-template/template.types.js";
 
 /** 尚未接 DB，先用記憶體模擬 */
 const items: TemplateItem[] = [];

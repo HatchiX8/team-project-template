@@ -2,7 +2,7 @@
 
 > 說明後端目錄與模組分工，幫助判斷程式應放在哪裡。
 >
-> **文件狀態：草稿。** 2026-11-19 補充本次模組 OpenAPI 組合邊界，待工程師核准。前版： 2026-11-19 工程師於本聊天確認修改建議並指示執行清洗，核准本輪修訂；原有未決事項維持未決。核准不代表實作驗證完成或授權操作資料庫。
+**文件狀態：草稿。** 依本輪已確認的後端清洗決策更新，待核准；既有未決事項維持未決。
 
 ## 用途與常用做法
 
@@ -82,11 +82,11 @@ modules/
 ├─ index.ts                 # 轉 export 各模組 route，供 app.ts 引用
 ├─ README.md                # 模組開發完整規範
 └─ module-template/         # 範例模組（可複製後改名）
-   ├─ templat.route.ts
-   ├─ templat.controller.ts
-   ├─ templat.service.ts
-   ├─ templat.repository.ts
-   └─ templat.types.ts
+   ├─ template.route.ts
+   ├─ template.controller.ts
+   ├─ template.service.ts
+   ├─ template.repository.ts
+   └─ template.types.ts
 ```
 
 ### 新增模組與掛載路由
@@ -95,7 +95,7 @@ modules/
 2. 實作 route／controller／service／repository／types。
 3. 模組 `*.route.ts` 結尾須 `export default routes`。
 4. 於 `modules/index.ts` 增加轉 export；此檔只轉 export，不使用 `app.use`。
-5. 於 `app.ts` 引入 route，掛載實際 API 路徑。
+5. 於 `app.ts` 引入 route，掛載實際 API 路徑。module-template 只供複製，預設不轉 export 或掛載；純 OpenAPI 描述也不會自動掛載 HTTP 路由。
 
 ## 關聯文件
 
@@ -108,3 +108,9 @@ modules/
 [database-docs]: ./database.md
 [background-jobs-docs]: ./background-jobs.md
 [jobs-readme]: ../src/jobs/README.md
+
+## 本範本的 HTTP 與選用能力
+
+目前掛載 /health 與受授權保護的 /api/users；/api/templates 未掛載。Web 使用同源 /api，由開發 Next.js 或正式 Nginx 代理；Server 不預設啟用 CORS，無跨來源白名單或相關環境設定。
+
+Redis 與檔案 Log 保留為選用能力。Redis Client 由新專案明確接入生命週期；winston、winston-daily-rotate-file、LOG_DIR／LOG_LEVEL 尚未接入檔案輸出，不表示已有 Logger。

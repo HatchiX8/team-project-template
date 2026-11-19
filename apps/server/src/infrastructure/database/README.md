@@ -2,7 +2,7 @@
 
 > Server 共用的 Prisma／MySQL 連線層，負責 Client 共用、連線池管理與資料庫邊界的日期轉換，供各業務模組的資料存取程式使用。
 >
-> **文件狀態：已核准。** 2026-11-19 工程師於本聊天確認修改建議並指示執行清洗，核准本輪修訂；原有未決事項維持未決。核准不代表實作驗證完成或授權操作資料庫。
+**文件狀態：草稿。** 依本輪已確認的後端清洗決策更新，待核准；既有未決事項維持未決。
 
 ## 用途與檔案分工
 
@@ -37,7 +37,7 @@ Prisma schema 與 Migration 位於 [prisma 目錄]，個別表結構見 [資料�
 
 ### 通用帳號查詢範例
 
-以下是清洗後 User 模型的使用示意，不表示實際 model 已更新或執行過查詢。
+以下是清洗後 User 模型的使用示意，不表示已執行過查詢。
 
 ~~~typescript
 const db = getPrismaClient();
@@ -47,68 +47,38 @@ const user = await db.user.findUnique({
 });
 ~~~
 
-使用端仍須依核准 API 執行授權與回應投影；共用 Client 不替代權限檢查。移除原公司／專案查詢示例，日期政策仍依資料庫規範。
+使用端仍須依核准 API 執行授權與回應投影；共用 Client 不替代權限檢查。日期政策仍依資料庫規範。
 
-## 範例一：依公司代碼查詢公司
+## 日期工具使用示例
 
-例如公司維護功能需要依代碼取得公司的名稱與狀態時，由該模組的 Repository 取得 Client，再呼叫對應 model。`getPrismaClient()` 本身不會查公司資料，真正執行查詢的是 `prisma.company.findUnique()`。
+### 依台北某一天查詢建立的人員
 
-```typescript
-import { getPrismaClient } from "@/infrastructure/database/client.js";
+在模組 Repository 組合查詢條件；本段只示範資料存取，不替人員 API 新增日期篩選參數。輸入、授權與投影仍由對應 Contract 決定。
 
-export async function findCompanyByCode(code: string) {
-  const prisma = getPrismaClient();
-  return prisma.company.findUnique({
-    where: { code },
-    select: { id: true, name: true, status: true },
-  });
-}
-```
-
-### 範例二：查詢某公司在台北某一天建立的專案
-
-例如清單或報表需要依建立日期篩選專案時，使用 `taipeiDayRange()` 取得整天區間，避免自己拼接午夜或加減八小時。這個 Repository 即使再次呼叫 `getPrismaClient()`，仍與前例共用同一個程序內的 Client。
-
-```typescript
+~~~typescript
 import { getPrismaClient } from "@/infrastructure/database/client.js";
 import { taipeiDayRange } from "@/infrastructure/database/dates.js";
 
-export async function listProjectsCreatedOn(companyId: string, date: string) {
-  const prisma = getPrismaClient();
-  return prisma.project.findMany({
-    where: { companyId, createTime: taipeiDayRange(date) },
+export async function listUsersCreatedOn(date: string) {
+  return getPrismaClient().user.findMany({
+    where: { createTime: taipeiDayRange(date) },
     select: { id: true, name: true, createTime: true },
   });
 }
-```
+~~~
 
-當 `date` 為 `2026-10-27` 時，查詢台北 `10/27 00:00:00`（含）至 `10/28 00:00:00`（不含）的資料；`createTime` 的參數與讀回值由 Adapter 統一轉換。
+例如 2026-10-27 會產生台北當天午夜（含）至隔天午夜（不含）的條件；Adapter 統一處理資料庫邊界的日期轉換。
 
-### 範例三：依專案開始日期篩選，並還原純日期文字
+### 純日期解析與還原
 
-專案開始日 `startDate` 是 `DATE`，只代表某一天。需要查詢某天開始的專案時，使用純日期工具，避免把日期當成台北午夜時間點而偏移到前一天。
+精簡 User／Role Schema 沒有 DATE 純日期欄位。以下只示範現有工具，不引用不存在的 model 或欄位，也不要求新增日期欄位。
 
-```typescript
-import { getPrismaClient } from "@/infrastructure/database/client.js";
-import {
-  formatDateOnly,
-  parseDateOnly,
-} from "@/infrastructure/database/dates.js";
+~~~typescript
+import { formatDateOnly, parseDateOnly } from "@/infrastructure/database/dates.js";
 
-export async function listProjectsStartingOn(companyId: string, date: string) {
-  const prisma = getPrismaClient();
-  const projects = await prisma.project.findMany({
-    where: { companyId, startDate: parseDateOnly(date) },
-    select: { id: true, startDate: true },
-  });
-  return projects.map((project) => ({
-    id: project.id,
-    startDate: formatDateOnly(project.startDate),
-  }));
-}
-```
-
-以上都是資料存取用法示例，沒有建立新的 API 或模組功能。實際使用時，由上層依已核准規範確認輸入、權限與可見範圍，再組合查詢條件；API 輸出格式依各 Contract 定義。
+const value = parseDateOnly("2026-10-27");
+const text = formatDateOnly(value); // "2026-10-27"
+~~~
 
 ### 何時建立與關閉連線
 
@@ -122,7 +92,7 @@ Server [啟動入口] 負責呼叫 `connectDatabase()`，驗證成功後才監�
 | --- | --- |
 | 一般 `DATETIME` 欄位或篩選條件 | 傳入有效 `Date`，由共用 Adapter 轉換；文字可先用 `parseDateTime()` 解析，必須包含明確時區及秒數 |
 | 台北整天查詢 | `taipeiDayRange("YYYY-MM-DD")` 產生當天午夜（含）至隔天午夜（不含）的 `gte`／`lt` 條件 |
-| `DATE` 純日期，例如專案起訖日 | `parseDateOnly("YYYY-MM-DD")` 產生 Prisma 所需的 UTC 午夜傳遞值；讀回用 `formatDateOnly()` 還原日期文字，不套用 DateTime 時區偏移 |
+| `DATE` 純日期（供未來欄位使用） | `parseDateOnly("YYYY-MM-DD")` 產生 Prisma 所需的 UTC 午夜傳遞值；讀回用 `formatDateOnly()` 還原日期文字，不套用 DateTime 時區偏移 |
 | 原生 SQL 日期參數 | DateTime 使用 `sqlDateTime(date)`，純日期使用 `sqlDateOnly("YYYY-MM-DD")`；以參數化查詢傳入文字，並在 SQL 明確 `CAST` 為 `DATETIME(3)` 或 `DATE` |
 
 例如台北 `2026-10-27 15:00:00.123`，資料庫保存相同的本地年月日時分秒；讀回的 `Date` 以 ISO UTC 表示為 `2026-10-27T07:00:00.123Z`，再以台北時間顯示仍是下午三點。純日期 `2026-10-27` 則只代表該日，不具有時刻與時區語意。

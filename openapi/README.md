@@ -10,7 +10,7 @@
 apps/server/src/
 ├─ modules/
 │  ├─ orgMaintenance/maintenance.openapi.ts  # 已登錄的人員管理範例
-│  └─ module-template/templat.openapi.ts    # 可複製範本，不自動發布
+│  └─ module-template/template.openapi.ts    # 可複製範本，不自動發布
 ├─ shared/
 │  ├─ openapi.ts                           # 型別、回應、錯誤、分頁及合併
 │  └─ health.openapi.ts                    # 公開健康檢查描述
@@ -47,7 +47,7 @@ npm run openapi:generate
 [人員描述] 提供現有端點的完整範例；[人員 API] 提供正式行為契約；[後端架構] 說明依賴方向。
 
 [共用工具]: ../apps/server/src/shared/openapi.ts
-[描述範本]: ../apps/server/src/modules/module-template/templat.openapi.ts
+[描述範本]: ../apps/server/src/modules/module-template/template.openapi.ts
 [產生器]: ../apps/server/src/scripts/generate-openapi.ts
 [產物]: ./openapi.yaml
 [API Contract]: ../docs/api-contracts/README.md

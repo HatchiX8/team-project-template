@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { operation, type OpenApiModule } from "@/shared/openapi.js";
-import type { TemplateItem } from "@/modules/module-template/templat.types.js";
+import type { TemplateItem } from "@/modules/module-template/template.types.js";
 
 const item = z.strictObject({
   id: z.string(),

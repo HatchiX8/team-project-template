@@ -1,10 +1,10 @@
 import type { NextFunction, Request, Response } from "express";
 
-import * as service from "@/modules/module-template/templat.service.js";
+import * as service from "@/modules/module-template/template.service.js";
 import {
   isCreateTemplateBody,
   isUpdateTemplateBody,
-} from "@/modules/module-template/templat.types.js";
+} from "@/modules/module-template/template.types.js";
 import { ApplicationError } from "@/shared/application-error.js";
 import { sendSuccess } from "@/shared/http-response.js";
 

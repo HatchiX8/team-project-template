@@ -20,7 +20,7 @@ Server 依程序 NODE_ENV 載入 apps/server/.env.<環境>，未指定時為 dev
 | Prisma Development | SHADOW_DATABASE_URL | 與應用庫獨立的 shadow 庫 |
 | Server | JWT_SECRET | access JWT 驗證，必填，無預設密鑰 |
 | Server／選用 | REDIS_URL | 明確啟用 Redis 才檢查，非預設啟動必要條件 |
-| Server | LOG_DIR、LOG_LEVEL | 沿用安全 Log 設定 |
+| Server／選用 | LOG_DIR、LOG_LEVEL | 保留供日後檔案 Logger 接入，目前不會自行啟用檔案輸出 |
 | Web Development | API_PROXY_TARGET | http://localhost:9995，不含 /api |
 | Production Compose | MYSQL_PASSWORD、MYSQL_ROOT_PASSWORD | 空 volume 首次初始化 |
 | Production Compose | SSL_DOMAIN | 新專案網域及憑證 |

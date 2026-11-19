@@ -1,5 +1,5 @@
 import type { RequestHandler } from "express";
-import * as schema from "@/shared/org-maintenance-schemas.js";
+import * as schema from "@/modules/orgMaintenance/maintenance.schemas.js";
 import * as service from "@/modules/orgMaintenance/maintenance.service.js";
 import { sendFailure, sendSuccess } from "@/shared/http-response.js";
 import { parsePagination } from "@/shared/pagination.js";

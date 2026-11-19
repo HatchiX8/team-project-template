@@ -1,6 +1,6 @@
 # Modules 規則
 
-> **文件狀態：草稿。** 2026-11-19 補充本次模組 OpenAPI 範本使用方式，待工程師核准。前版： 2026-11-19 工程師於本聊天確認修改建議並指示執行清洗，核准本輪修訂；原有未決事項維持未決。核准不代表實作驗證完成或授權操作資料庫。
+**文件狀態：草稿。** 依本輪已確認的後端清洗決策更新，待核准；既有未決事項維持未決。
 
 本文件依 `module-template` 整理，作為後端模組開發的共用規範。新模組應依此結構實作。
 
@@ -21,11 +21,11 @@ modules/
 ├─ index.ts                 # 轉 export 各模組 route 與授權 middleware，供 app.ts 引用
 ├─ README.md                # 本規則
 └─ module-template/         # 範例模組（可複製後改名使用）
-   ├─ templat.route.ts
-   ├─ templat.controller.ts
-   ├─ templat.service.ts
-   ├─ templat.repository.ts
-   └─ templat.types.ts
+   ├─ template.route.ts
+   ├─ template.controller.ts
+   ├─ template.service.ts
+   ├─ template.repository.ts
+   └─ template.types.ts
 ```
 
 - 一個商業功能對應一個資料夾，例如 `users/`、`orders/`。
@@ -52,14 +52,14 @@ modules/
 2. `modules/index.ts` 僅負責轉 export，不在此使用 `app.use` 掛載路徑
 3. 實際路徑掛載於 `app.ts`
 
-範例：
+以下為新專案明確啟用範例時的掛載示意；目前 app.ts 與 modules/index.ts 均未登錄 module-template。範例不自動對外提供 API：
 
 ```ts
 // modules/index.ts
-export { default as templateRoutes } from "./module-template/templat.route.js";
+export { default as templateRoutes } from "@/modules/module-template/template.route.js";
 
 // app.ts
-import { templateRoutes } from "./modules/index.js";
+import { templateRoutes } from "@/modules/index.js";
 app.use("/api/templates", templateRoutes);
 ```
 
@@ -100,7 +100,7 @@ const result = await service.list({ userId, roleId });
 - `requireRole` 必須掛在 `requireAuth` 之後；順序錯誤時回 500，不會放行。
 - `requireRole` 是共用 middleware，`*.route.ts` 必須從 `@/middlewares/require-role.js` 引入，不從其他模組或 `modules/index.ts` 引入。
 - 可使用的角色依該模組的 `permissions.md`；角色 ID 見 [`roles` schema][roles-schema]，新增角色時須同步 `src/types/index.ts` 的 `RoleId`。
-- `requireRole` 只判斷角色。需要限制資料範圍時，例如專案負責人只能看自己負責的專案，必須另在 service 判斷。
+- `requireRole` 只判斷角色。需要限制資料範圍時，例如操作者只能存取自己擁有的資料，必須另在 service 判斷。
 - 操作者身分必須取自 `response.locals.auth`，禁止從 `params`、`query` 或 `body` 讀取；角色以資料庫當下的值為準。
 
 ---
@@ -114,7 +114,7 @@ const result = await service.list({ userId, roleId });
 
 ```ts
 const result = await service.xxx(...);
-response.status(200).json({ data: result });
+sendSuccess(response, result); // 使用 shared/http-response 的共用外層
 ```
 
 - 使用 `try/catch` 處理錯誤，失敗時呼叫 `next(error)`
@@ -169,6 +169,12 @@ response.status(200).json({ data: result });
 新增後在 [產生器] 明確 import 並加入 modules 陣列，再執行 npm run openapi:generate。此操作只註冊文件，不掛載 Express 路由；範本不自動發布。完整操作及限制見 [OpenAPI 說明]。
 
 [人員描述]: ./orgMaintenance/maintenance.openapi.ts
-[描述範本]: ./module-template/templat.openapi.ts
+[描述範本]: ./module-template/template.openapi.ts
 [產生器]: ../scripts/generate-openapi.ts
 [OpenAPI 說明]: ../../../../openapi/README.md
+
+## 範本與驗證 Schema 現況
+
+module-template 保留完整分層及記憶體 CRUD 供複製，未預設掛載 /api/templates，也未登錄正式 OpenAPI。記憶體資料不持久化、不跨程序共用；範例不代表正式業務契約，接入前須依新功能規格調整驗證、資料存取及授權。
+
+人員管理專用驗證位於 orgMaintenance/maintenance.schemas.ts，由該模組 Controller、Types 與 OpenAPI 描述使用；shared/ 只保留通用工具，不維護人員欄位或角色規則。
