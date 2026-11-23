@@ -2,7 +2,7 @@
 
 **文件狀態：待核准。**
 
-定義清洗後 Compose 目標，適用應用與部署服務。本輪不部署或操作資料庫。
+定義 Compose 部署基線，適用應用與部署服務。部署與資料庫操作依實際目標另行授權。
 
 ## 保留編排
 
@@ -23,18 +23,17 @@ YAML 代換使用 --env-file apps/server/.env.production 與 --env-file apps/web
 
 Nginx /api/* 至 server:3001，其餘至 web:3000，同源對外。沿用官方映像 template 掛載及 SSL_DOMAIN 代換、憑證驗證與轉址。
 
-現有 HTTP 主機映射為 8880:80，與舊文件宣稱公開 80 不同；本輪不另改映射。新專案申請憑證前須確認外部 TCP 80 能到達驗證服務，不宣稱目前已可簽證；HTTPS 443 沿用。
+現有 HTTP 主機映射為 8880:80。新專案申請憑證前須確認外部 TCP 80 能到達驗證服務，不宣稱目前已可簽證；HTTPS 443 沿用。
 
 ## 發布與回滾
 
 先確認設定、映像、健康檢查、Log、備份與新專案 Migration，再依授權發布。應用回退與資料庫回退分開，不得 reset、刪已套用歷史或清空 volume。
 
-範本移除舊 Migration／seed，不提供售服既有庫升級路徑。新專案須先完成初始遷移與帳號初始化；不自動 migrate dev、db seed 或建立 admin。
+範本尚無初始 Migration／seed。已有資料庫時須另行規劃遷移方案。新專案須先完成初始遷移與帳號初始化；不自動 migrate dev、db seed 或建立 admin。
 
-開發機映像檢查只啟動 web、server、mysql，Redis 明確需要才選用；不啟動 nginx／certbot。操作見 [Docker 手冊]。
+開發機映像檢查只啟動 web、server、mysql，Redis 明確需要才選用；不啟動 nginx／certbot。
 
 [環境設定]: ./environments.md
-[Docker 手冊]: ../runbooks/production-docker.md
 
 ## 健康檢查接線
 

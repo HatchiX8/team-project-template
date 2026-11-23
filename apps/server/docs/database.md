@@ -6,7 +6,7 @@
 
 ## 用途與常用做法
 
-新增或調整資料表時，先閱讀對應的 [資料表文件]，依本文件約定修改 model，再依 [Migration 規範][Migration 定序與外鍵檢視要求] 處理結構變更。套用、驗證與回退見 [Migration Runbook]。模組業務規則見各模組 `data-rules.md`。
+新增或調整資料表時，先閱讀對應的 [資料表文件]，依本文件約定修改 model，再依 [Migration 規範][Migration 定序與外鍵檢視要求] 處理結構變更。套用、驗證與回退見 [Migration 規範]。模組業務規則見各模組 `data-rules.md`。
 
 Prisma 是本專案使用的 ORM；schema 是資料模型定義，model 對應個別資料表。
 
@@ -171,7 +171,7 @@ export default defineConfig({
 
 ### 開發遷移與 shadow database
 
-清洗後只保留精簡 Schema，移除舊 Migration／業務 seed；不指定舊售服庫名、帳號或歷史 15 個外鍵。新專案採獨立應用庫、shadow 庫與遷移帳號，Server 不使用 root／遷移帳號。詳見 [Migration Runbook]。
+清洗後只保留精簡 Schema，移除舊 Migration／業務 seed；不指定舊售服庫名、帳號或歷史 15 個外鍵。新專案採獨立應用庫、shadow 庫與遷移帳號，Server 不使用 root／遷移帳號。詳見 [Migration 規範]。
 
 資料表維持 utf8mb4／utf8mb4_0900_ai_ci，移除公司綁定金鑰欄位定序例外；保留外鍵依各表文件。刪除範本的 Migration 不代表可對既有庫刪歷史、刪表或 reset。
 
@@ -245,7 +245,7 @@ updateTime DateTime? @map("update_time")
 - [ADR-0001：採用 Prisma 與 MySQL][ADR-0001]
 - [資料表 Schema 說明][資料表文件]
 - [Migration 規範][Migration 定序與外鍵檢視要求]
-- [Migration Runbook]
+- [Migration 規範]
 - [環境設定]
 - [交易規範]
 - [後端架構]
@@ -268,7 +268,7 @@ updateTime DateTime? @map("update_time")
 [Adapter 日期轉換的完整可行性]: #adapter-日期轉換的完整可行性
 [Adapter 7.10 日期轉換原始碼]: https://github.com/prisma/prisma/blob/7.10.0/packages/adapter-mariadb/src/conversion.ts
 
-[Migration Runbook]: ../../../docs/runbooks/migration.md
+[Migration 規範]: migrations.md
 
 [資料表文件]: ../../../docs/schemas/README.md
 [交易規範]: ./shared/transactions.md

@@ -2,7 +2,7 @@
 
 **文件狀態：待核准。**
 
-供清洗後人員管理及 API 描述維護使用。
+供人員管理契約及 API 描述維護使用。
 
 保留 [人員 API]；健康檢查維持 GET /health、回應 status:ok；module-template 是既有示範，不視為正式業務功能。認證依 [授權規格]，回應與錯誤依 [共用規範]。
 
@@ -13,3 +13,8 @@
 [共用規範]: ../project/conventions.md
 
 [OpenAPI 使用說明]: ../../openapi/README.md
+
+新增文件時，參考[現有API 契約示例]與[公版文件規範]，依實際需求撰寫，並同步更新本入口。
+
+[現有API 契約示例]: ./orgMaintenance/update-user.md
+[公版文件規範]: ../shared/documentation-standard.md

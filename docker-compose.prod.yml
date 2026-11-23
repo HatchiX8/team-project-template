@@ -1,5 +1,5 @@
 # 僅供正式站。禁止用於本機開發。
-# 啟動指令見 docs/runbooks/production-docker.md；服務清單與路徑見部署規範。
+# 服務清單、路徑與部署要求見 docs/project/deployment.md。
 # 啟動前須已有 apps/server/.env.production、apps/web/.env.production，
 # 以及首次上線準備所列的主機目錄。
 # Compose 代換 ${MYSQL_PASSWORD}、${SSL_DOMAIN} 時，

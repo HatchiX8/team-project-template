@@ -137,7 +137,7 @@ Server 使用 `zod` 驗證 `params`、`query` 與 `body`。技術選用原因見
 
 ## 前端儲存
 
-本輪不保留登入／頭像持久化。新專案若保存偏好，同一裝置的使用者仍可能讀取 localStorage。禁止存入 localStorage 的資料：
+範本登入狀態僅保存在記憶體。新專案若保存偏好，同一裝置的使用者仍可能讀取 localStorage。禁止存入 localStorage 的資料：
 
 - 密碼、驗證憑證與秘密設定
 - Token
@@ -157,7 +157,7 @@ Server 使用 `zod` 驗證 `params`、`query` 與 `body`。技術選用原因見
 
 **決策結果**
 
-待確認；須於決策後另行同步 `apps/server/docs/logging.md`，保留該項未決狀態，本輪不新增追蹤政策。
+待確認；須於決策後另行同步 `apps/server/docs/logging.md`，決策完成前保留該項未決狀態。
 
 ## 關聯文件
 

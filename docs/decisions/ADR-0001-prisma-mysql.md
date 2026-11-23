@@ -48,9 +48,9 @@
 
 Prisma CLI 由 `prisma.config.ts` 取得 schema 目錄、Migration 路徑與連線 URL。專案目前以共用載入器載入 Server 對應環境檔；實際位置與使用方式見 [資料庫規範]。CLI 設定可載入不代表 Prisma Client 已建立或應用程式已可查詢資料。
 
-本輪清洗取消舊售服固定庫名、帳號與初始化歷史；新專案另設定應用庫、獨立 shadow 庫及遷移帳號。權限僅限核准目標，Server 使用應用帳號；本輪不授權建庫、授權或遷移。
+新專案設定應用庫、獨立 shadow 庫及遷移帳號。權限僅限核准目標，Server 使用應用帳號。建庫、帳號授權與遷移操作須另外確認目標及操作授權。
 
-`MIGRATION_DATABASE_URL` 與 `SHADOW_DATABASE_URL` 保存在本機 `apps/server/.env.development`，`apps/server/prisma.config.ts` 已分別接上開發遷移目標與 shadow 連線，並檢查這兩個變數。Server 保留應用帳號與 `DATABASE_URL`；變數契約見 [環境設定]。各工程師須自行完成本機建庫、帳號與授權；遷移操作邊界見 [Migration 操作邊界]，不推定任何環境已完成建置。
+`MIGRATION_DATABASE_URL` 與 `SHADOW_DATABASE_URL` 保存在本機 `apps/server/.env.development`，`apps/server/prisma.config.ts` 已分別接上開發遷移目標與 shadow 連線，並檢查這兩個變數。Server 保留應用帳號與 `DATABASE_URL`；變數契約見 [環境設定]。各工程師須自行完成本機建庫、帳號與授權；遷移操作邊界見 [Migration 規範]，不推定任何環境已完成建置。
 
 ## 關聯文件
 
@@ -59,5 +59,5 @@ Prisma CLI 由 `prisma.config.ts` 取得 schema 目錄、Migration 路徑與連�
 
 [資料庫規範]: ../../apps/server/docs/database.md
 [環境設定]: ../project/environments.md
-[Migration 操作邊界]: ../runbooks/migration.md
+[Migration 規範]: ../../apps/server/docs/migrations.md
 [Prisma 7 升級說明]: https://docs.prisma.io/docs/guides/upgrade-prisma-orm/v7

@@ -2,7 +2,7 @@
 
 **文件狀態：待核准。**
 
-定義清洗後 Prisma User，位置 apps/server/prisma/models/users.prisma。供通用授權與人員管理使用，Prisma model 已對齊本文，未修改實際資料庫。
+定義 Prisma User，位置 apps/server/prisma/models/users.prisma，供通用授權與人員管理使用。
 
 ## 欄位
 
@@ -23,7 +23,7 @@
 
 ## 初始化與邊界
 
-不新增 email、密碼或外部提供者欄位；新專案另設登入與建立帳號方式。本輪無帳號建立 API、seed 或初始 Migration，不操作既有庫。
+不新增 email、密碼或外部提供者欄位；新專案另設登入與建立帳號方式。範本尚無帳號建立 API、seed 或初始 Migration。既有資料庫的調整須另外確認目標、遷移方案與操作授權。
 
 [Role]: ./roles.md
 [資料庫規範]: ../../apps/server/docs/database.md
