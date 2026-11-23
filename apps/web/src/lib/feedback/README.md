@@ -79,7 +79,7 @@ async function handleSave() {
 - [狀態管理]：局部狀態與 Redux Toast 的責任。
 - [共用 UI 元件目錄]：公開元件與引用方式。
 
-[共用操作回饋規範]: ../../../docs/components.md#共用操作回饋
+[共用操作回饋規範]: ../../../docs/shared/components.md#共用操作回饋
 [狀態管理]: ../../../docs/state-management.md#操作回饋狀態
 [共用 UI 元件目錄]: ../../components/common/README.md
 

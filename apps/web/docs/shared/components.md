@@ -2,7 +2,7 @@
 
 > 定義 `apps/web` 各類元件的位置與責任、區塊移動的條件、樣式與動畫的使用方式，讓元件可以重用且責任清楚。
 >
-**文件狀態：待核准。**
+**文件狀態：已核准。**
 
 ## 適用範圍
 
@@ -137,7 +137,7 @@ RWD 設計方式、尺寸與切換條件集中於[前端 RWD 設計規範]；新
 
 ### 狀態、元件與文字來源
 
-- Toast 全域佇列放在 `src/store` 的 Redux，不交給 `redux-persist` 保存；重新整理後不還原提示。
+- Toast 全域佇列放在 `src/store` 的 Redux，僅保存在記憶體中，重新整理後清空。
 - 讀寫 Redux 的 Toast 整合容器放在 `components/layout`；`components/common` 的提示與確認元件只透過 props 接收資料及事件，不直接讀寫 Redux。
 - 按鈕、確認視窗與提示文字沿用[前端語系]，包括「處理中…」、「取消」、「確認刪除」及各功能的成功訊息，不在元件中寫死。
 - 新增或擴充共用 UI 時，須依既有規則同步登錄[共用 UI 元件目錄]；尚未實作的項目不可提前標記為可引用。
@@ -151,16 +151,16 @@ RWD 設計方式、尺寸與切換條件集中於[前端 RWD 設計規範]；新
 - [前端語系]
 - [系統架構：技術選用][技術選用]
 
-[共用 UI 元件目錄]: ../src/components/common/README.md
-[前端 RWD 設計規範]: ./responsive-design.md
-[前端語系]: ./localization.md
-[feedback-error-messages]: ./localization.md#錯誤訊息
-[feedback-data-refresh]: ./state-management.md#後端資料的取得
+[共用 UI 元件目錄]: ../../src/components/common/README.md
+[前端 RWD 設計規範]: responsive-design.md
+[前端語系]: ../localization.md
+[feedback-error-messages]: ../localization.md#錯誤訊息
+[feedback-data-refresh]: ../state-management.md#後端資料的取得
 
-[前端架構]: ./architecture.md
-[前端狀態管理]: ./state-management.md
-[前端架構-1]: ./architecture.md#頁面區塊
-[前端架構-2]: ./architecture.md#redux-定義位置
-[前端架構：Feature 之間的引用]: ./architecture.md#feature-之間的引用
-[前端架構-3]: ./architecture.md#檔案放置原則
-[技術選用]: ../../../docs/project/architecture.md#技術選用
+[前端架構]: ../architecture.md
+[前端狀態管理]: ../state-management.md
+[前端架構-1]: ../architecture.md#頁面區塊
+[前端架構-2]: ../architecture.md#redux-定義位置
+[前端架構：Feature 之間的引用]: ../architecture.md#feature-之間的引用
+[前端架構-3]: ../architecture.md#檔案放置原則
+[技術選用]: ../../../../docs/project/architecture.md#技術選用

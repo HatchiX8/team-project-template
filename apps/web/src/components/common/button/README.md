@@ -44,6 +44,6 @@ import { Button } from "@/components/common/button";
 - [前端元件規範]：元件責任、樣式與語系規則。
 
 [共用 UI 元件目錄]: ../README.md
-[前端元件規範]: ../../../../docs/components.md
+[前端元件規範]: ../../../../docs/shared/components.md
 
 [全域樣式]: ../../../config/globals.css

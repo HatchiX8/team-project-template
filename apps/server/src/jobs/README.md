@@ -6,5 +6,5 @@
 
 通用設計原則見 [背景工作規範]，資料庫寫入邊界見 [交易規範]；新工作須先確認需求與選型。
 
-[背景工作規範]: ../../docs/background-jobs.md
-[交易規範]: ../../docs/transactions.md
+[背景工作規範]: ../../docs/shared/background-jobs.md
+[交易規範]: ../../docs/shared/transactions.md

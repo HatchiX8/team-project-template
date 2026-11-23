@@ -60,4 +60,4 @@ Table 沒有自行宣告 Client 邊界；可在 Server Component 內建立欄位
 - [前端元件規範]：元件責任、樣式與語系規則。
 
 [共用 UI 元件目錄]: ../README.md
-[前端元件規範]: ../../../../docs/components.md
+[前端元件規範]: ../../../../docs/shared/components.md

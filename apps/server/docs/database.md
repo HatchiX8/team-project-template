@@ -271,7 +271,7 @@ updateTime DateTime? @map("update_time")
 [Migration Runbook]: ../../../docs/runbooks/migration.md
 
 [資料表文件]: ../../../docs/schemas/README.md
-[交易規範]: ./transactions.md
+[交易規範]: ./shared/transactions.md
 [users.id]: ../../../docs/schemas/users.md
 [後端架構]: ./architecture.md
 [模組文件說明]: ../../../docs/modules/README.md

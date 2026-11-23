@@ -48,7 +48,7 @@
 - [前端元件規範]：元件分類、props、資料來源、樣式與畫面文字規則。
 - [Web 文件導覽]：前端文件與共用能力的閱讀入口。
 
-[前端元件規範]: ../../../docs/components.md
+[前端元件規範]: ../../../docs/shared/components.md
 [Web 文件導覽]: ../../../docs/README.md
 [Button]: ./button/README.md
 [SubmitButton]: ./submit-button/README.md

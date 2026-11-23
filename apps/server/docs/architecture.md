@@ -106,7 +106,7 @@ modules/
 
 [modules-readme]: ../src/modules/README.md
 [database-docs]: ./database.md
-[background-jobs-docs]: ./background-jobs.md
+[background-jobs-docs]: ./shared/background-jobs.md
 [jobs-readme]: ../src/jobs/README.md
 
 ## 本範本的 HTTP 與選用能力

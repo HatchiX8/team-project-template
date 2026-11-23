@@ -86,7 +86,7 @@ Toast 整合容器負責銜接 Redux 與顯示元件；`components/common` 仍�
 - [前端語系]
 - [共用操作回饋]：提交狀態、Toast 與刪除確認的互動約定。
 
-[共用操作回饋]: ./components.md#共用操作回饋
+[共用操作回饋]: shared/components.md#共用操作回饋
 
 [共用規範]: ../../../docs/project/conventions.md
 
@@ -98,6 +98,6 @@ Toast 整合容器負責銜接 Redux 與顯示元件；`components/common` 仍�
 [前端語系：錯誤訊息]: ./localization.md#錯誤訊息
 [前端路由]: ./setup/http-client.md#登入與換票擴充
 [前端架構-2]: ./architecture.md#頁面區塊
-[前端元件規範]: ./components.md#元件分類
+[前端元件規範]: shared/components.md#元件分類
 [前端路由-2]: ./routing.md
 [前端語系]: ./localization.md

@@ -27,4 +27,4 @@ description: Developer 修改 Web 前端程式或 UI 資料流時，補充前端
 - 沒有設計系統時，採用與相鄰畫面一致的保守調整。
 
 [共用 UI 元件目錄]: ../../../../../../apps/web/src/components/common/README.md
-[前端 RWD 設計規範]: ../../../../../../apps/web/docs/responsive-design.md
+[前端 RWD 設計規範]: ../../../../../../apps/web/docs/shared/responsive-design.md

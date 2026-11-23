@@ -134,7 +134,7 @@ Feature 之間禁止互相引用，包含對方的 `index.tsx` 與內部檔案�
 [Redux 定義位置]: #redux-定義位置
 [Feature 之間的引用]: #feature-之間的引用
 [前端狀態管理]: ./state-management.md#狀態放置位置
-[前端元件規範]: ./components.md
+[前端元件規範]: shared/components.md
 [前端路由]: ./routing.md
 [前端狀態管理-1]: ./state-management.md
 [前端語系]: ./localization.md

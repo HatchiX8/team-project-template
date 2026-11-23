@@ -79,12 +79,12 @@
 - [ADR-0001：採用 Prisma 與 MySQL]：ORM 與資料庫選型。
 - [模組文件說明]：各模組流程與資料規則入口。
 
-[資料庫規範]: ./database.md
-[Migration 規範]: ./migrations.md
-[後端架構]: ./architecture.md
+[資料庫規範]: ../database.md
+[Migration 規範]: ../migrations.md
+[後端架構]: ../architecture.md
 [背景工作規範]: ./background-jobs.md
-[Log 規範]: ./logging.md
-[專案共用規範]: ../../../docs/project/conventions.md
-[API 契約]: ../../../docs/api-contracts/README.md
-[ADR-0001：採用 Prisma 與 MySQL]: ../../../docs/decisions/ADR-0001-prisma-mysql.md
-[模組文件說明]: ../../../docs/modules/README.md
+[Log 規範]: ../logging.md
+[專案共用規範]: ../../../../docs/project/conventions.md
+[API 契約]: ../../../../docs/api-contracts/README.md
+[ADR-0001：採用 Prisma 與 MySQL]: ../../../../docs/decisions/ADR-0001-prisma-mysql.md
+[模組文件說明]: ../../../../docs/modules/README.md

@@ -109,7 +109,7 @@ RWD 樣式入口也集中在 `globals.css`：以 `@theme` 新增 `xs`，並以 `
 - [Tailwind PostCSS 官方文件]：Tailwind v4 接線方式
 
 [系統架構]: ../../../../docs/project/architecture.md#技術選用
-[前端元件規範]: ../components.md#樣式
+[前端元件規範]: ../shared/components.md#樣式
 [前端架構]: ../architecture.md
 [Tailwind PostCSS 官方文件]: https://tailwindcss.com/docs/installation/using-postcss
-[前端 RWD 設計規範]: ../responsive-design.md#共用樣式入口
+[前端 RWD 設計規範]: ../shared/responsive-design.md#共用樣式入口

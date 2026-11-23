@@ -20,5 +20,5 @@ features/<featureName>/
 詳細規則見[前端架構]、[前端元件規範]與[前端狀態管理]。
 
 [前端架構]: ../../docs/architecture.md
-[前端元件規範]: ../../docs/components.md
+[前端元件規範]: ../../docs/shared/components.md
 [前端狀態管理]: ../../docs/state-management.md

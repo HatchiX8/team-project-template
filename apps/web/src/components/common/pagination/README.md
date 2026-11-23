@@ -59,7 +59,7 @@ maintenance 已引用本元件；切換搜尋、頁籤或每頁筆數後重設�
 - [前端元件規範]：元件責任、樣式與語系規則。
 
 [共用 UI 元件目錄]: ../README.md
-[前端元件規範]: ../../../../docs/components.md
+[前端元件規範]: ../../../../docs/shared/components.md
 
 [全域樣式]: ../../../config/globals.css
 [Input]: ../input/README.md

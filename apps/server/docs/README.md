@@ -12,11 +12,11 @@
 [後端架構]: ./architecture.md
 [資料庫]: ./database.md
 [Migration]: ./migrations.md
-[交易]: ./transactions.md
+[交易]: ./shared/transactions.md
 [Log]: ./logging.md
 [Redis]: ./redis.md
 [模組入口]: ../../../docs/modules/README.md
-[背景工作設計原則]: ./background-jobs.md
+[背景工作設計原則]: ./shared/background-jobs.md
 
 ## 本輪清洗後的使用邊界
 

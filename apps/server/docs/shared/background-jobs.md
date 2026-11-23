@@ -95,9 +95,9 @@
 - [模組文件說明][modules-readme]：個別工作的業務規則與流程文件。
 
 [transactions]: ./transactions.md
-[migrations]: ./migrations.md
-[logging]: ./logging.md
-[architecture]: ./architecture.md
-[jobs-readme]: ../src/jobs/README.md
-[project-architecture]: ../../../docs/project/architecture.md
-[modules-readme]: ../../../docs/modules/README.md
+[migrations]: ../migrations.md
+[logging]: ../logging.md
+[architecture]: ../architecture.md
+[jobs-readme]: ../../src/jobs/README.md
+[project-architecture]: ../../../../docs/project/architecture.md
+[modules-readme]: ../../../../docs/modules/README.md

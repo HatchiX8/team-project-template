@@ -50,6 +50,6 @@ import { DateInput, SelectInput, TextInput } from "@/components/common/input";
 - [前端元件規範]：元件責任、樣式與語系規則。
 
 [共用 UI 元件目錄]: ../README.md
-[前端元件規範]: ../../../../docs/components.md
+[前端元件規範]: ../../../../docs/shared/components.md
 
 [date-convention]: ../../../../../../docs/project/conventions.md#日期與時間

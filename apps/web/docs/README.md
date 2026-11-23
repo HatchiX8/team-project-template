@@ -72,8 +72,8 @@
 [專案文件導覽]: ../../../docs/project/README.md
 [開發指南]: ../../../docs/project/development.md
 [前端架構]: ./architecture.md
-[前端元件規範]: ./components.md
-[前端 RWD 設計規範]: ./responsive-design.md
+[前端元件規範]: shared/components.md
+[前端 RWD 設計規範]: shared/responsive-design.md
 [共用 UI 元件目錄]: ../src/components/common/README.md
 [前端狀態管理]: ./state-management.md
 [前端路由]: ./routing.md

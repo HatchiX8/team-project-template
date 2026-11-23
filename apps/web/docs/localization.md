@@ -97,7 +97,7 @@ const message = t.has(`error.${code}`)
 [日期處理基礎接線]: ./setup/date-time.md
 [共用規範]: ../../../docs/project/conventions.md
 [前端狀態管理：呼叫 API]: ./state-management.md#呼叫-api
-[前端元件規範]: ./components.md
+[前端元件規範]: shared/components.md
 
 ## 展示與範例文字
 
