@@ -1,6 +1,6 @@
 # Block 最小範例
 
-**文件狀態：草稿。**
+**文件狀態：待核准。**
 
 供工程師複製單一頁面的 Server Block 分層。已補上可匯入的 BlockTemplate，但依決策不掛入 /page-template 或 `/page-template/[id]`，兩個空白頁面維持原樣。
 

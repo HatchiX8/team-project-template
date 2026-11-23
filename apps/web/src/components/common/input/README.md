@@ -1,6 +1,6 @@
 # Input
 
-**文件狀態：已核准。** 依工程師本次確認，核准必要的說明與範例修正；元件驗收狀態不變。
+**文件狀態：已核准。**
 
 說明 `@/components/common/input` 的 `TextInput`、`SelectInput` 與 `DateInput`，供表單使用端選擇。
 

@@ -1,17 +1,17 @@
 # 通用 access JWT 授權
 
-**文件狀態：草稿。** 2026-11-19 依工程師要求重新整理，待核准；既有決策與未決事項維持原意。
+**文件狀態：待核准。**
 
 定義 Bearer 驗證骨架，適用 access-auth、requireRole 及受保護人員 API；不提供登入、簽發、換票端點。
 
 ## 驗證流程
 
 1. 讀取 Authorization: Bearer access token。
-2. 沿用 HS256、JWT_SECRET 驗證簽章與期限，payload 必須為物件，type=access、userId 為字串；不接受 refresh token。
+2. 使用 HS256 與 `JWT_SECRET` 驗證簽章。Payload 必須為物件，且 `type` 為 `access`、`userId` 為字串。若 token 含 `exp`，則檢查到期時間。`exp` 目前為選填，是否要求必填及有效期限由新專案接入登入時決定。此流程只接受 access token。
 3. token 缺漏／無效／過期或查無帳號，回 401／UNAUTHORIZED。
 4. 讀取最新 User；status=disabled 回 403／ACCOUNT_DISABLED，訊息「帳號已停用，請聯絡系統管理員」。
 5. 以最新 user.id、roleId 建立 AuthContext，不信任 JWT 角色快取。
-6. requireRole 依 admin／user 判斷，權限不足回 403／FORBIDDEN；人員 API 僅 admin 可用。
+6. 授權只接受 `admin`／`user`。帳號角色超出此範圍，或未通過 `requireRole` 的權限檢查，回 `403 FORBIDDEN`。人員 API 僅 `admin` 可用。
 
 JWT_SECRET 缺漏屬啟動設定錯誤，不能跳過驗證。移除 ACCOUNT_UNBOUND、COMPANY_INACTIVE、公司資格、LINE 身分與 refresh 查詢。
 

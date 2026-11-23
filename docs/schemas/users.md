@@ -1,6 +1,6 @@
 # users
 
-**文件狀態：草稿。** 2026-11-19 依工程師要求重新整理，待核准；既有決策與未決事項維持原意。
+**文件狀態：待核准。**
 
 定義清洗後 Prisma User，位置 apps/server/prisma/models/users.prisma。供通用授權與人員管理使用，Prisma model 已對齊本文，未修改實際資料庫。
 
@@ -11,13 +11,13 @@
 | id | id | CHAR(36)，必填，主鍵，應用層 UUID |
 | name | name | VARCHAR(100)，必填，可同名 |
 | status | status | UserStatus：active／disabled，預設 active |
-| role_id | roleId | VARCHAR(30)，必填，FK 至 roles.id，只接受 admin／user |
+| role_id | roleId | VARCHAR(30)，必填，外鍵參照 `roles.id` |
 | create_id | createId | CHAR(36)，必填，不建 FK |
 | create_time | createTime | DateTime，預設 now() |
 | update_id | updateId | CHAR(36)，可空，不建 FK |
 | update_time | updateTime | DateTime，可空，不用 @updatedAt |
 
-保留 roleId 索引，角色 FK 沿用 ON DELETE RESTRICT、ON UPDATE CASCADE。稽核及時間依 [資料庫規範]。
+保留 `roleId` 索引，角色外鍵沿用 `ON DELETE RESTRICT`、`ON UPDATE CASCADE`。外鍵要求對應角色存在，`admin`／`user` 的限制由應用程式執行，詳見[Role]。稽核及時間依 [資料庫規範]。
 
 移除 line_user_id／唯一約束、company_id／FK／索引，以及專案、報修、登入紀錄、refresh 等關聯；保留 User 至 [Role] 的多對一。
 

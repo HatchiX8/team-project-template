@@ -1,6 +1,6 @@
 # 後端模組範例
 
-**文件狀態：草稿。** 依本輪已確認的後端清洗決策更新，待核准；既有未決事項維持未決。
+**文件狀態：待核准。**
 
 提供 route → controller → service → repository 與 types 的最小 CRUD 分層，供新模組複製後改名。檔案使用 template.*，本範例未登錄於 modules/index.ts，也未掛入 app.ts；所有環境預設均不提供 /api/templates。
 
