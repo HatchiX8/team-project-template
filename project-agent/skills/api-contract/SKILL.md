@@ -49,7 +49,7 @@ compatible-roles:
 
 - 優先讀取已核准的專案文件與對應模組文件。
 - 正式 Contract 預設放在 `docs/api-contracts/<module-name>/<api-name>.md`。
-- 文件格式應參考 `docs/templates/documentation-standard.md` 與專案 API Contract 範本。
+- 文件格式應參考 `docs/shared/documentation-standard.md` 與專案 API Contract 範本。
 - 產出必須由工程師確認後，才能視為正式依據。
 
 ## 邊界

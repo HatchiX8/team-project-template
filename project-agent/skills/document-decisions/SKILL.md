@@ -25,7 +25,7 @@ Encoding: UTF-8
 ## 來源與產出
 
 - 讀取使用者指定的文件，以及能確認其規則、例外或流程銜接的最小直接關聯來源；不擴大成全專案審查。
-- 與 Documenter 組合時，由專案入口載入角色規則，沿用角色要求的 `docs/templates/documentation-standard.md`（若存在），不複製角色規則到本 Skill。
+- 與 Documenter 組合時，由專案入口載入角色規則，沿用角色要求的 `docs/shared/documentation-standard.md`（若存在），不複製角色規則到本 Skill。
 - 區分文件原文、已核准約束、工程師新決策與自己的推論。關聯文件已承擔的細節，不重複列為缺漏。
 - 分析、候選方案與決策紀錄留在對話，不額外建立報告或決策檔；修改只落在使用者授權的目標文件。
 
@@ -95,7 +95,7 @@ Encoding: UTF-8
 ```text
 角色：documenter
 團隊 Skills：document-decisions
-文件：docs/standards
+文件：docs/shared
 ```
 
 若只需唯讀分析與決策，明確寫「先分析與逐題討論，不修改文件」。無角色指定 `團隊 Skills：document-decisions` 時，只進行討論及對話草案；後續需修改時再指定 Documenter、文件範圍與修改要求。

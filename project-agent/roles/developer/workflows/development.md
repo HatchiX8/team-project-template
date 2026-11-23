@@ -27,5 +27,5 @@ Encoding: UTF-8
    - 正式測試由工程師另行指定 Tester；Developer 不自動啟動或交接其他角色。
 
 [文件撰寫與整理準則]: ../../documenter/writing-guidelines.md
-[公版文件規範]: ../../../../docs/templates/documentation-standard.md
+[公版文件規範]: ../../../../docs/shared/documentation-standard.md
 [共用模組範本核對]: ../../../module-template.md

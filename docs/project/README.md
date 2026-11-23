@@ -25,8 +25,8 @@
 
 先讀 [專案概覽] 確認保留能力，再依工作內容選擇上表入口。
 
-[團隊工程規範]: ../standards/README.md
-[公版文件規範]: ../templates/documentation-standard.md
+[團隊工程規範]: ../shared/README.md
+[公版文件規範]: ../shared/documentation-standard.md
 [系統架構]: ./architecture.md
 [共用規範]: ./conventions.md
 [環境設定]: ./environments.md
