@@ -1,4 +1,5 @@
 Encoding: UTF-8
+Version: 1.0.0
 
 # Agent 入口
 
@@ -10,7 +11,7 @@ Encoding: UTF-8
 
 `agent-entry/team-entry.md`
 
-- 團隊本機入口指定外部規則根目錄。專案角色及延續載入該目錄的 `entry.md`，無角色團隊 Skill 載入該目錄的 `skill-entry.md`。
+- 團隊本機入口指定外部規則根目錄。專案角色及延續、無角色團隊 Skill（含搭配個人 Skill）每輪都必須先完成下方的「團隊 Agent 版本比對」。通過後，角色流程使用已讀取的 `entry.md`，無角色團隊 Skill 載入同一目錄的 `skill-entry.md`。
 - 外部規則中的 `project-agent/...` 以外部規則根目錄解析後綴。文件中的相對引用先按該文件原本在 repository 的 `project-agent/` 下的位置解析，再依解析結果套用同一規則。專案文件、程式碼與指令工作目錄以目前 repository 為基準。
 - 外部規則引用舊的 `personal-assistant/skill-entry.md` 時，載入目前 repository 的 `agent-entry/personal-skill-entry.md`。
 - 團隊本機入口未設定時，依 `agent-entry/team-entry.example.md` 建立。設定或外部入口缺失、不可讀或無法以 UTF-8 正確讀取時，回報實際路徑與原因並停止本次團隊流程，不回退至 repository 內的規則副本。
@@ -23,6 +24,22 @@ Encoding: UTF-8
 - 停止專案角色工作時，必須向使用者指出具體原因、發生在哪個角色欄位或入口路徑，以及可採取的下一步；不得只回覆「無法執行」或「載入失敗」。
 - 只有成功讀取專案入口與對應角色規則，並輸出規則要求的進入或延續提示後，才視為已進入專案模式。
 - 同一則訊息包含 `團隊 Skills：` 或 `個人 Skills：` 時，由專案入口在角色規則之上載入指定 Skill；不得另外啟動第二套流程。
+
+### 團隊 Agent 版本比對
+
+1. 以 UTF-8 讀取 `agent-entry/team-entry.md`，解析團隊規則根目錄，再以 UTF-8 重新讀取該目錄的 `entry.md`。無角色團隊 Skill 也以這份 `entry.md` 為版本來源。
+2. 讀取本檔與團隊 `entry.md` 檔頭各自唯一的 `Version: 主版.次版.修訂版` 欄位，逐字比對版本值。兩邊均有效且完全相同才可繼續。無角色團隊 Skill 不因讀取版本來源而啟動角色模式。
+3. 版本不一致、欄位缺少、重複或格式無效，或任何必要入口不存在、無法存取或無法以 UTF-8 正確讀取時，立即停止本輪任務。不得載入角色或 Skills、輸出成功提示、執行任務或改走其他模式。
+4. 停止時回報兩份入口的實際路徑、專案要求版本、團隊實際版本及原因。無法取得的資訊須說明原因。請使用者確認要切換團隊規則版本，或調整專案要求版本。須在實際設定對齊後重新比對，才能重新進入流程。
+
+**版本不一致時的回覆範本**
+
+> 版本比對未通過，本輪在載入角色或 Skill 前停止。未執行本次要求的修改。
+>
+> - 專案要求版本 `<專案版本>`（`<AGENTS.md 實際路徑>`）
+> - 團隊實際版本 `<團隊版本>`（`<團隊 entry.md 實際路徑>`）
+>
+> 請確認要將團隊規則切換至 `<專案版本>`，或將專案要求版本調整為 `<團隊版本>`。設定對齊後，會重新比對版本，再繼續本次任務。
 
 ### Developer 任務延續
 
@@ -49,7 +66,7 @@ Encoding: UTF-8
 
 使用者未指定專案角色、不符合任何專案角色的任務延續，但明確指定 Skill 時：
 
-- 包含 `團隊 Skills：` 時，以 UTF-8 讀取 `agent-entry/team-entry.md`，依團隊入口規則載入外部 `skill-entry.md`。
+- 包含 `團隊 Skills：` 時，依「團隊 Agent 版本比對」完成檢查後，才以 UTF-8 載入外部 `skill-entry.md`。
 - 只包含 `個人 Skills：` 時，以 UTF-8 讀取並遵守 `agent-entry/personal-skill-entry.md`。
 - 同時包含兩種 Skill 時，先載入團隊 Skill，再由團隊 Skill 入口載入個人 Skill。
 - 無角色 Skill 只能依各 Skill 明確宣告的邊界執行；不得自行取得 Developer、Documenter、Tester 或 Review 權限。
