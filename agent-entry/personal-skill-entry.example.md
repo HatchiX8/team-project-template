@@ -1,6 +1,6 @@
 # 個人 Skill 入口
 
-本檔案是設定範例。複製為 `skill-entry.md` 後，將 Skill Root 改成自己的個人 Skill 目錄。
+本檔案是設定範例。複製為 `personal-skill-entry.md` 後，將 Skill Root 改成自己的個人 Skill 目錄。
 
 ## Skill Root
 

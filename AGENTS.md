@@ -8,7 +8,12 @@ Encoding: UTF-8
 
 使用者在本則訊息明確且只指定一個 `角色：developer`、`角色：documenter`、`角色：tester` 或 `角色：review` 時，必須直接以 UTF-8 讀取並遵守下列專案 Workflow 入口。未指定角色時，只有符合下方對應角色的任務延續條件，才進入同一入口：
 
-`project-agent/entry.md`
+`agent-entry/team-entry.md`
+
+- 團隊本機入口指定外部規則根目錄。專案角色及延續載入該目錄的 `entry.md`，無角色團隊 Skill 載入該目錄的 `skill-entry.md`。
+- 外部規則中的 `project-agent/...` 以外部規則根目錄解析後綴。文件中的相對引用先按該文件原本在 repository 的 `project-agent/` 下的位置解析，再依解析結果套用同一規則。專案文件、程式碼與指令工作目錄以目前 repository 為基準。
+- 外部規則引用舊的 `personal-assistant/skill-entry.md` 時，載入目前 repository 的 `agent-entry/personal-skill-entry.md`。
+- 團隊本機入口未設定時，依 `agent-entry/team-entry.example.md` 建立。設定或外部入口缺失、不可讀或無法以 UTF-8 正確讀取時，回報實際路徑與原因並停止本次團隊流程，不回退至 repository 內的規則副本。
 
 - 專案角色模式優先於個人助理模式。
 - 不得因目前位於專案目錄就自動進入專案角色模式。
@@ -44,15 +49,15 @@ Encoding: UTF-8
 
 使用者未指定專案角色、不符合任何專案角色的任務延續，但明確指定 Skill 時：
 
-- 包含 `團隊 Skills：` 時，以 UTF-8 讀取並遵守 `project-agent/skill-entry.md`。
-- 只包含 `個人 Skills：` 時，以 UTF-8 讀取並遵守 `personal-assistant/skill-entry.md`。
+- 包含 `團隊 Skills：` 時，以 UTF-8 讀取 `agent-entry/team-entry.md`，依團隊入口規則載入外部 `skill-entry.md`。
+- 只包含 `個人 Skills：` 時，以 UTF-8 讀取並遵守 `agent-entry/personal-skill-entry.md`。
 - 同時包含兩種 Skill 時，先載入團隊 Skill，再由團隊 Skill 入口載入個人 Skill。
 - 無角色 Skill 只能依各 Skill 明確宣告的邊界執行；不得自行取得 Developer、Documenter、Tester 或 Review 權限。
 - Skill 要求專案角色但使用者未指定時，停止需要該權限的工作並提示應指定的角色。
 
 ## 3. 暫行免角色修改模式
 
-使用者本則訊息未指定專案角色、不符合任何專案角色的任務延續、未指定團隊或個人 Skill，且明確要求修改的檔案**全部**位於 repository 根目錄的 `docs/` 或 `project-agent/` 時，可以不指定角色，直接在使用者要求的範圍內修改。此分流在個人助理模式之前判斷，不進入 `project-agent/entry.md`，也不藉此取得 Developer、Documenter、Tester 或 Review 角色權限。
+使用者本則訊息未指定專案角色、不符合任何專案角色的任務延續、未指定團隊或個人 Skill，且明確要求修改的檔案**全部**位於 repository 根目錄的 `docs/` 或 `project-agent/` 時，可以不指定角色，直接在使用者要求的範圍內修改。此分流在個人助理模式之前判斷，不進入團隊 Agent 入口，也不藉此取得 Developer、Documenter、Tester 或 Review 角色權限。
 
 - `docs/` 與 `project-agent/` 以根目錄下的實際路徑為準；只讀取其他位置以確認關聯，不代表可修改該位置。
 - 修改前確認目標與影響範圍；僅處理本次明確要求的文件或規則，不順手修改程式碼、依賴、執行環境、根目錄 `AGENTS.md` 或其他目錄。
@@ -64,14 +69,14 @@ Encoding: UTF-8
 
 ## 4. 個人助理模式
 
-使用者未指定專案角色、不符合任何專案角色的任務延續、無角色 Skill 模式或暫行免角色修改模式，且 `personal-assistant/entry.md` 存在時，必須直接以 UTF-8 讀取並遵守該入口。
+使用者未指定專案角色、不符合任何專案角色的任務延續、無角色 Skill 模式或暫行免角色修改模式，且 `agent-entry/personal-entry.md` 存在時，必須直接以 UTF-8 讀取並遵守該入口。
 
-- `personal-assistant/entry.md` 是個別工程師的本機設定，不是團隊共用規則。
+- `agent-entry/personal-entry.md` 是個別工程師的本機設定，不是團隊共用規則。
 - 個人助理模式不得自行取得 Developer、Documenter、Tester 或 Review 的專案權限。
 
 ## 5. 一般 Agent 模式
 
-使用者未指定專案角色、不符合任何專案角色的任務延續、無角色 Skill 模式或暫行免角色修改模式，且 `personal-assistant/entry.md` 不存在時，維持目前聊天環境的一般 Agent 行為。
+使用者未指定專案角色、不符合任何專案角色的任務延續、無角色 Skill 模式或暫行免角色修改模式，且 `agent-entry/personal-entry.md` 不存在時，維持目前聊天環境的一般 Agent 行為。
 
 - 個人助理入口未設定不視為錯誤。
 - 一般 Agent 模式可以回答問題與進行未改變專案狀態的討論。

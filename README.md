@@ -18,7 +18,7 @@
 2. 依新專案設定資料庫、帳號、連接埠、網域及 Log 路徑；範例不放入真實憑證。
 3. 清洗後只保留精簡 Schema，沒有初始 Migration／seed；新專案先確認模型，再建立自己的遷移與初始資料。
 4. 新專案自行接入登入、換票與首位管理員建立方式；人員 API 仍須有效 access JWT 與 admin，不提供預設 token。
-5. 依 [Agent 入口] 使用角色流程，個人助理見 [個人助理說明]。
+5. 依 [Agent 入口設定] 設定團隊 Agent 及選用的個人入口，分流規則見 [Agent 入口]。
 
 ## 專案結構
 
@@ -29,7 +29,8 @@
 | packages | 共用套件位置 |
 | docs | 規範、Schema、模組及 API 文件 |
 | openapi | API 描述與產物 |
-| project-agent | 團隊角色與工作流程 |
+| agent-entry | 團隊與個人 Agent 入口設定範例 |
+| project-agent | 原有團隊角色與工作流程文件 |
 | scripts | 根目錄工具 |
 | nginx | 部署代理 |
 
@@ -53,7 +54,7 @@
 [專案概覽]: docs/project/overview.md
 [文件導讀]: docs/project/README.md
 [Agent 入口]: AGENTS.md
-[個人助理說明]: personal-assistant/README.md
+[Agent 入口設定]: agent-entry/README.md
 [開發指南]: docs/project/development.md
 [環境設定]: docs/project/environments.md
 [Migration 規範]: apps/server/docs/migrations.md
